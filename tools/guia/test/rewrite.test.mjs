@@ -65,3 +65,17 @@ test('only the site\'s own /api/ answers are rewritten', () => {
   assert.ok(!isApiUrl('https://lab.example.test/assets/crm/app.js', base))
   assert.ok(!isApiUrl('https://other.example.test/api/method/x', base))
 })
+
+test('what the page sends gets its demo words back: raw, percent- and form-encoded', async () => {
+  const { restoreRequest } = await import('../lib/rewrite.mjs')
+  const restore = [['Tu empresa', 'Grupo Doco']]
+  const json = restoreRequest('https://x/api/method/a', '{"data":"{\\"company\\":\\"Tu empresa\\"}"}', restore)
+  assert.equal(json.postData, '{"data":"{\\"company\\":\\"Grupo Doco\\"}"}')
+  assert.ok(json.changed)
+  const form = restoreRequest('https://x/api/method/a?company=Tu%20empresa', 'company=Tu+empresa&x=1', restore)
+  assert.equal(form.url, 'https://x/api/method/a?company=Grupo%20Doco')
+  assert.equal(form.postData, 'company=Grupo+Doco&x=1')
+  const untouched = restoreRequest('https://x/api/method/a', null, restore)
+  assert.equal(untouched.changed, false)
+  assert.equal(untouched.postData, null)
+})

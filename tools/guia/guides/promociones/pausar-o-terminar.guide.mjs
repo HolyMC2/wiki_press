@@ -58,11 +58,15 @@ export default {
       async after(w) {
         await w.tap(TERMINAR)
         await w.wait(`${OFERTA} :text("Terminó")`, 30000)
+        // The notice opens under the finger, and a hovered notice stays: the pointer leaves it.
+        await w.page.mouse.move(5, 5)
+        await w.gone(['Terminada:'], 20000)
       },
     },
     {
       text: 'Listo: dice **Terminó** [[6]]. Desde hoy la caja y la tienda cobran el precio normal; si la quieres otra vez, elige una fecha en **Volver a activarla hasta**.',
       caption: 'Listo: terminó',
+      busy: ['Terminada:'],
       ready: `${OFERTA} :text("Terminó")`,
       marks: [{ ring: `${OFERTA} :text("Terminó")`, n: 6, shape: 'box', pad: 3, nAt: 'b' }],
     },

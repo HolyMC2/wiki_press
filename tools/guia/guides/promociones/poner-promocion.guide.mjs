@@ -80,12 +80,15 @@ export default {
       async after(w) {
         await w.tap(INICIAR)
         await w.wait(LISTA)
-        await w.gone(['Promoción iniciada'], 15000).catch(() => {})
+        // The notice opens under the finger, and a hovered notice stays: the pointer leaves it.
+        await w.page.mouse.move(5, 5)
+        await w.gone(['Promoción iniciada'], 20000)
       },
     },
     {
       text: (data) => `Listo: queda en la lista [[9]] con su descuento. En unos minutos la caja cobra ${data.valor} % menos en «${data.categoria}» sola, y la tienda en línea también.`,
       caption: 'Listo: la caja y la tienda la cobran solas',
+      busy: ['Promoción iniciada'],
       ready: (data) => `${LISTA} li:has-text("${data.categoria}")`,
       async action(w, data) {
         await w.reveal([`${LISTA} li:has-text("${data.categoria}")`])

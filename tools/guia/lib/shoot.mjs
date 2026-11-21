@@ -29,8 +29,8 @@ export async function shoot(guide, { out, site, base: preview, fixtures, log = c
   let failed = null
   try {
     const { context, page, errors, size } = await openSession(browser, { base, user: secret.user, password: secret.password, format: guide.format })
-    const { data, rename, answers } = await resolveFixture(fixtures, guide.fixture, { context, base, args: guide.fixtureArgs || {} })
-    await installResponseRename(context, base, rename)
+    const { data, rename, answers, restore } = await resolveFixture(fixtures, guide.fixture, { context, base, args: guide.fixtureArgs || {} })
+    await installResponseRename(context, base, rename, restore)
     await installAnswers(context, base, answers, rename)
     await installRename(context, rename)
     log(`sitio ${siteLabel}, fixture ${guide.fixture}: ${Object.keys(data).join(', ') || 'sin datos'}; ${rename.length} nombre(s) reemplazado(s)`)

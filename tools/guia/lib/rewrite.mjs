@@ -77,13 +77,16 @@ export function isApiUrl(url, base) {
  * through `context.request`, which routes do not touch, so fixtures still see
  * the real names they must list.
  */
-export async function installResponseRename(context, base, pairs) {
+export async function installResponseRename(context, base, pairs, restore = []) {
   const expanded = expandPairs(pairs)
   if (!expanded.length) return
   await context.route((url) => isApiUrl(url.href, base), async (route) => {
     let response
     try {
-      response = await route.fetch()
+      // What the page sends back carries the demo words it was shown.
+      const request = route.request()
+      const sent = restoreRequest(request.url(), request.postData(), restore)
+      response = await route.fetch(sent.changed ? { url: sent.url, postData: sent.postData } : undefined)
     } catch {
       return route.continue().catch(() => {})
     }
@@ -96,6 +99,28 @@ export async function installResponseRename(context, base, pairs) {
     delete headers['content-encoding']
     return route.fulfill({ response, headers, body: next })
   })
+}
+
+/**
+ * A request with its demo words put back ([demo, real] pairs): in the URL and
+ * the body, as written, percent-encoded and form-encoded («Tu+empresa»). Pure: tested.
+ */
+export function restoreRequest(url, postData, restore = []) {
+  let nextUrl = url
+  let nextBody = postData ?? null
+  for (const [demo, real] of restore || []) {
+    if (!demo || !real || demo === real) continue
+    const forms = [
+      [demo, real],
+      [encodeURIComponent(demo), encodeURIComponent(real)],
+      [encodeURIComponent(demo).replace(/%20/g, '+'), encodeURIComponent(real).replace(/%20/g, '+')],
+    ]
+    for (const [from, to] of forms) {
+      nextUrl = nextUrl.split(from).join(to)
+      if (nextBody != null) nextBody = nextBody.split(from).join(to)
+    }
+  }
+  return { url: nextUrl, postData: nextBody, changed: nextUrl !== url || nextBody !== (postData ?? null) }
 }
 
 /** `crm.api.bancos.cuentas` from `/api/method/crm.api.bancos.cuentas`, else ''. */

@@ -201,8 +201,8 @@ export async function video(guide, { out, site, base: preview, fixtures, log = c
     const session = await openSession(browser, { base, user: secret.user, password: secret.password, format: guide.format, video: true })
     const { context, page: tab, size } = session
     screen = [even(size.width * size.scale), even(size.height * size.scale)]
-    const { data, rename, answers } = await resolveFixture(fixtures, guide.fixture, { context, base, args: guide.fixtureArgs || {} })
-    await installResponseRename(context, base, rename)
+    const { data, rename, answers, restore } = await resolveFixture(fixtures, guide.fixture, { context, base, args: guide.fixtureArgs || {} })
+    await installResponseRename(context, base, rename, restore)
     await installAnswers(context, base, answers, rename)
     await installRename(context, rename)
     const w = walker(tab, base, { video: true })
