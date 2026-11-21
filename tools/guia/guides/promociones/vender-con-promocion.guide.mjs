@@ -1,11 +1,16 @@
 // Promociones, nivel 1: the cashier sells a product on promotion; the register lowers the price by
 // itself and names the promotion on the line. The walk stops before «Pagar» and cancels the sale,
 // so a reshoot finds an empty ticket.
-import { CAJA, BUSCAR_CAJA, AYUDA_CAJA, TECNICO } from './_comun.mjs'
+import { CAJA, BUSCAR_CAJA, CATALOGO_CERRAR, AYUDA_CAJA, TECNICO } from './_comun.mjs'
 
-const LINEA = (data) => `tr:has-text("${data.item_name}")`
-const PROMO = (data) => `${LINEA(data)} .v-chip:has-text("${data.promo}")`
+// The register's payment buttons carry the shop's own method names, shortened by design.
+const METODOS = ['Transferencia Mercado Pago']
+
+const LINEA = (data) => `tr:has(.v-chip:has-text("${data.promo}")):has-text("${data.item_name}")`
+const FILA_CATALOGO = (data) => `.posa-catalog-row:has(.posa-catalog-cell--item_code:text-is("${data.item_code}"))`
+const PROMO = (data) => `tr:has-text("${data.item_name}") .v-chip:has-text("${data.promo}")`
 const DESCUENTO = ':text-is("Descuento")'
+const money = (value) => `$${Number(value).toLocaleString('es-MX', { maximumFractionDigits: 2 })}`
 
 export default {
   question: '¿Cómo vendo algo que está en promoción?',
@@ -20,27 +25,42 @@ export default {
   order: 10,
   busy: ['Cargando', 'Buscando', 'Abriendo caja'],
   resumen: [
-    'Escanea el producto como siempre: si tiene promoción, la caja baja el precio sola.',
+    'Escanea o busca el producto como siempre: si tiene promoción, la caja baja el precio sola.',
     'La línea dice el nombre de la promoción. Tú no escribes ningún descuento.',
     'Si el cliente dice que hay promoción y la caja no la pone, avísale al encargado.',
   ],
   steps: [
     {
-      text: 'En **Caja**, escanea el producto o escribe su código [[1]] y da **Enter**.',
-      caption: 'Escanea el producto',
+      text: 'En **Caja**, escanea el producto o escribe su nombre o código [[1]]. Tócalo en la lista [[2]].',
+      caption: 'Escanea o busca el producto y tócalo',
       route: CAJA,
-      ready: BUSCAR_CAJA,
-      settle: 1500,
-      marks: [{ ring: BUSCAR_CAJA, n: 1, shape: 'box', pad: 3, nAt: 'b' }],
-      async after(w, data) {
+      // The search filters the anchored catalogue to the product: only its row shows.
+      async action(w, data) {
+        await w.wait(BUSCAR_CAJA)
         await w.type(BUSCAR_CAJA, data.item_code)
-        await w.press(BUSCAR_CAJA, 'Enter')
+        await w.wait(FILA_CATALOGO(data))
+      },
+      ready: (data) => FILA_CATALOGO(data),
+      settle: 1200,
+      allowCut: METODOS,
+      marks: (data) => [
+        { ring: BUSCAR_CAJA, n: 1, shape: 'box', pad: 3, nAt: 'b' },
+        { ring: FILA_CATALOGO(data), n: 2, shape: 'box', pad: 2, nAt: 'b' },
+      ],
+      async after(w, data) {
+        await w.tap(FILA_CATALOGO(data))
         await w.wait(PROMO(data), 30000)
+        // The anchored catalogue squeezes the ticket: closed, the line reads whole.
+        if (await w.showing(CATALOGO_CERRAR)) {
+          await w.tap(CATALOGO_CERRAR)
+          await w.gone(['Catálogo'], 5000).catch(() => {})
+        }
       },
     },
     {
-      text: (data) => `El precio baja solo [[2]]: de ${data.price} a ${data.promo_price}. La línea dice la promoción [[3]]. No escribas descuento: la caja ya lo puso.`,
+      text: (data) => `El precio baja solo [[2]]: de ${money(data.price)} a ${money(data.promo_price)}. La línea dice la promoción [[3]]. No escribas descuento: la caja ya lo puso.`,
       caption: 'El precio baja solo y la línea dice la promoción',
+      allowCut: METODOS,
       ready: (data) => PROMO(data),
       marks: (data) => [
         { ring: LINEA(data), n: 2, shape: 'box', pad: 2, nAt: 'b' },
@@ -50,6 +70,7 @@ export default {
     {
       text: 'Abajo, **Descuento** [[4]] dice cuánto se ahorra el cliente. Cobra como siempre.',
       caption: '«Descuento» dice cuánto se ahorra; cobra como siempre',
+      allowCut: METODOS,
       ready: DESCUENTO,
       async action(w) {
         await w.reveal([DESCUENTO])
@@ -76,5 +97,6 @@ export default {
     'La línea con promoción lleva una etiqueta con el nombre de la promoción; el límite de descuento del cajero no la detiene.',
   ],
   tecnico: TECNICO,
+  playbook: 'promotions',
   help: AYUDA_CAJA,
 }

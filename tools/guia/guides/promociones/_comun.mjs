@@ -26,5 +26,6 @@ export const AYUDA = [
 ]
 // Caja
 export const CAJA = '/posapp/pos'
-export const BUSCAR_CAJA = 'input[placeholder^="Buscar, escanear"]'
+export const BUSCAR_CAJA = '[data-pos-keyboard-target="item-search"] input'
+export const CATALOGO_CERRAR = '[data-testid="catalog-drawer-close"]'
 export const AYUDA_CAJA = [{ context_type: 'SPA Route', context_key: '/posapp/pos' }]

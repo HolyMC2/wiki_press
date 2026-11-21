@@ -82,5 +82,6 @@ export default {
     'Las reglas de precios de venta para todos (descuento en porcentaje o monto, en productos, categorías o marcas) salen en Fidelidad como promociones y se cambian igual que las ofertas de la caja.',
   ],
   tecnico: TECNICO,
+  playbook: 'promotions',
   help: AYUDA,
 }

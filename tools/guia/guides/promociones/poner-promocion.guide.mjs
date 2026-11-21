@@ -109,5 +109,6 @@ export default {
     'Una caja abierta vuelve a leer sus promociones cada 5 minutos.',
   ],
   tecnico: TECNICO,
+  playbook: 'promotions',
   help: AYUDA,
 }
