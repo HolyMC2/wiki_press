@@ -16,6 +16,10 @@ nav .rounded-full.bg-surface-red-7,
    the capture account's own unread notices and sync state, not the screen. */
 .notification-bell-trigger .v-badge__badge,
 [data-testid="shop-status-mark"],
+/* The register's status line when its top item is the capture account's own
+   shift from an earlier day (the lab bot's shift stays open for days); a shop
+   opens a shift each day, so the guide shows the line it would show. */
+[data-testid="shop-status-line"][data-top="stale-shift"],
 /* Mi cuenta's notice (invoice past due, suspension) for the lab's plan. */
 [data-testid="shell-cuenta-aviso"],
 /* A search's «recently edited» list (Etiquetas: «Editados hace poco»): other
