@@ -1,20 +1,4 @@
-"""Fold tag names into the wiki's own search index.
-
-Why patch instead of a second search class: the wiki SPA queries the
-upstream ``WikiSQLiteSearch`` directly, and frappe builds only ONE class per
-index file (the second registrant is skipped because the file already
-exists). Registering a parallel class therefore left tags OUT of the index
-the SPA actually reads — the feature only worked after an unrelated re-save.
-
-So we patch ``WikiSQLiteSearch.prepare_document`` at import: the single
-upstream index owner now indexes tag names too, on both full rebuilds and
-incremental updates, and the SPA query path is unchanged. This module is
-imported by frappe's ``get_search_classes`` (via the sqlite_search hook
-below) before any index build runs, so the patch is always in place.
-
-Rebase tripwire: if upstream renames prepare_document or changes its return
-shape, assert_upstream_search_contract() raises loudly at import.
-"""
+"""Fold tag names into the wiki's own search index."""
 
 import frappe
 from wiki.frappe_wiki.doctype.wiki_document.wiki_sqlite_search import WikiSQLiteSearch
@@ -51,8 +35,6 @@ _install_tag_enrichment()
 
 
 class WikiPressSearch(WikiSQLiteSearch):
-	"""Registered in the sqlite_search hook only so this module is imported
-	(installing the patch above). It reuses the now-patched base — it does
-	NOT build a second index."""
+	"""Registered in the sqlite_search hook only so this module is imported (installing the patch above)."""
 
 	pass

@@ -1,8 +1,4 @@
-"""Public API surface of wiki_press.
-
-Thin layer only: permission checks + dispatch. Implementation lives in
-builder/ and pdf/.
-"""
+"""Public API surface of wiki_press."""
 
 from uuid import uuid4
 
@@ -19,8 +15,7 @@ def _assert_can_build(doc):
 
 @frappe.whitelist()
 def build_book(book: str) -> dict:
-	"""Enqueue a book build. Returns {"task_id"}; the client listens on
-	realtime event ``task_complete:{task_id}`` for the file URL."""
+	"""Enqueue a book build."""
 	doc = frappe.get_doc("Wiki Book", book)
 	_assert_can_build(doc)
 	task_id = str(uuid4())
@@ -38,12 +33,7 @@ def build_book_now(book: str) -> dict:
 
 @frappe.whitelist()
 def get_help_url(context_type: str, context_key: str) -> str | None:
-	"""Resolve a manual URL for an ERP context. Fallbacks: exact mapping ->
-	per-type wildcard (*) -> site_config wiki_help_base_url -> None.
-
-	Returns a site-relative route when the manual is synced locally, or an
-	absolute URL when wiki_help_base_url points at the master docs domain.
-	"""
+	"""Resolve a manual URL for an ERP context."""
 
 	def lookup(key):
 		return frappe.db.get_value(
@@ -61,11 +51,7 @@ def get_help_url(context_type: str, context_key: str) -> str | None:
 
 @frappe.whitelist(allow_guest=True)
 def download_book(book: str):
-	"""Serve the LAST BUILT PDF. Never builds on demand (guest DoS guard).
-
-	Access mirrors the space's read access: a guest can download only when
-	the space grants the Guest role AND the book allows public download.
-	"""
+	"""Serve the LAST BUILT PDF. Never builds on demand (guest DoS guard)."""
 	doc = frappe.get_doc("Wiki Book", book)
 	is_guest = frappe.session.user in (None, "", "Guest")
 	# Every not-permitted / not-ready path returns 404 so a guest cannot

@@ -1,6 +1,3 @@
-"""Tests for the book-build error surface, download_book permission matrix,
-help-URL wildcard/base, and tag search after a full index build — the
-highest-value gaps the 2026-07-11 audit flagged."""
 
 import frappe
 from frappe.tests.utils import FrappeTestCase

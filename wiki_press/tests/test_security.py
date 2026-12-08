@@ -1,8 +1,3 @@
-"""Adversarial tests for the hardening applied after the 2026-07-11 audit.
-
-Each test asserts the EXPLOIT is refused, not merely that the happy path
-works — a green run here means the attack surface is actually closed.
-"""
 
 import frappe
 from frappe.tests.utils import FrappeTestCase

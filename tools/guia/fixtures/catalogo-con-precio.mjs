@@ -1,22 +1,4 @@
-/**
- * A catalogue item with a selling price on the site's default selling price
- * list, and a search for it that only finds clean demo rows. `args.buscar`
- * narrows the pick to names containing that word, so the guide shows a
- * generic accessory rather than a model-specific part.
- *
- * The search (`data.query`) is the shortest start of the item's name whose
- * matches all have a price and a tidy name: no «Sin precio», no price typed
- * into the name, no stray spacing or shouting. Steps filter the product list
- * with it too, so no real catalogue row with a typo reaches a shot.
- *
- * The Productos list (`data.listQuery`) is filtered harder: its search is
- * looser than the Item name filter (word stems, the item group), so a short
- * search there brings other products whose photos carry a store's logo or
- * shelf sticker, and a photo cannot be renamed. `listQuery` is the first of
- * the item's whole name and its code whose list rows (the Productos service's
- * own `queue`, as the page reads it) are few, include the item, and all show
- * no photo (the app's initials placeholder) or a photo on PHOTOS_CHECKED.
- */
+/** A catalogue item with a selling price on the site's default selling price list, and a search for it that only finds clean demo rows. */
 import { shopNames } from '../lib/fixtures.mjs'
 
 const MAX_MATCHES = 4
@@ -24,25 +6,15 @@ const MAX_MATCHES = 4
 const LIST_METHOD = 'doco.workspaces.products.queue'
 const MAX_LIST_ROWS = 4
 
-/**
- * Item codes whose product photo was opened and looked at for a guide (no
- * store logo, sticker, person or name). Empty: the chosen list shows only
- * products without a photo. Add a code only after looking at its thumbnail.
- */
+/** Item codes whose product photo was opened and looked at for a guide (no store logo, sticker, person or name). */
 export const PHOTOS_CHECKED = new Set()
 
-/**
- * The Productos list rows that may not reach public media (pure: tested):
- * a row with a photo nobody checked. Empty when every row is clean.
- */
+/** The Productos list rows that may not reach public media (pure: tested): a row with a photo nobody checked. */
 export function uncheckedPhotos(rows, checked = PHOTOS_CHECKED) {
   return (rows || []).filter(row => row.image && !checked.has(row.name))
 }
 
-/**
- * The search that filters the Productos list to the item and clean rows only,
- * or null. `queue(search)` answers the list's rows as the page reads them.
- */
+/** The search that filters the Productos list to the item and clean rows only, or null. */
 export async function pickListQuery(pick, queue, { checked = PHOTOS_CHECKED, maxRows = MAX_LIST_ROWS } = {}) {
   for (const search of [pick.item_name.trim(), pick.item_code]) {
     const rows = (await queue(search)) || []

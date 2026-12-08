@@ -1,18 +1,4 @@
-"""Public-manual serving contract.
-
-Two things the public docs site (wiki.muelle.mx) relies on and that were
-otherwise uncovered:
-
-1. The canonical override (``overrides.WikiDocumentCanonical``) — wiki_press's
-   answer to the wiki SPA's blanket ``noindex``. Reader pages stay indexable;
-   the MASTER site is self-canonical, and TENANT mirror copies (site_config
-   ``wiki_canonical_base`` set) point search engines back at the master. That
-   canonical-dedup is the SEO-correct mechanism — a mirror is a duplicate that
-   defers to the master, not a page you hide with noindex.
-
-2. The guest-readable / no-guest-write / unpublished-pruned shape a published
-   manual space must have to serve the public.
-"""
+"""Public-manual serving contract."""
 
 from unittest.mock import patch
 
@@ -83,8 +69,7 @@ class TestPublicManualCanonical(FrappeTestCase):
         self.assertEqual(context["canonical_url"], frappe.utils.get_url("/" + doc.route))
 
     def test_tenant_copy_canonical_points_at_master(self):
-        """A mirror site sets wiki_canonical_base → its copies defer to the
-        master docs domain at the SAME route (so the canonical resolves)."""
+        """A mirror site sets wiki_canonical_base → its copies defer to the master docs domain at the SAME route (so the canonical resolves)."""
         space = _published_space(self.suffix, "pm-tenant", {"Página": "# hola\n"})
         doc = _first_leaf(space)
         base = "https://wiki.example.test"
@@ -124,8 +109,7 @@ class TestPublicManualAccess(FrappeTestCase):
 
 
 class TestSpaceSwitcherAccess(FrappeTestCase):
-    """The space switcher only lists spaces the viewer can read, so guests on
-    the public manual never get links to staff spaces that answer 404."""
+    """The space switcher only lists spaces the viewer can read, so guests on the public manual never get links to staff spaces that answer 404."""
 
     def setUp(self):
         frappe.set_user("Administrator")

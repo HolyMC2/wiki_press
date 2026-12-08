@@ -1,27 +1,4 @@
-"""Central image store for manual assets, backed by Cloudflare R2.
-
-Why this exists
----------------
-The git distribution (git_publish -> hub -> git_pull) carries page *markdown*,
-not binary attachments. A site-local ``/files/<img>`` therefore 404s on every
-tenant that pulls the page. And even if binaries were synced, a screenshot
-copied into N tenant sites is N copies of the same bytes — ~28 MB of manual
-imagery becomes ~28 GB across a thousand tenants.
-
-So manual images are stored ONCE, content-addressed, in an R2 bucket:
-
-* ``manual`` space (public):  key ``manual/<sha256>.<ext>``, referenced by an
-  absolute CDN URL (``manual_assets_public_base``) that resolves on every site.
-* ``manual-tecnico`` space (Técnico-only): key ``tech/<sha256>.<ext>``, kept
-  private. Pages reference a stable app URL that role-gates the caller and
-  302-redirects to a short-lived presigned R2 URL — the bucket object is never
-  public.
-
-The rerouting happens on ``Wiki Document`` save (before_save hook): any local
-image ref in a manual/manual-tecnico page is uploaded to R2, deduplicated by
-content hash, and the ref is rewritten in place. Fully no-ops when R2 is not
-configured, so the app is safe to deploy before credentials exist.
-"""
+"""Central image store for manual assets, backed by Cloudflare R2."""
 
 from __future__ import annotations
 
@@ -31,7 +8,6 @@ import re
 
 import frappe
 
-# --- reference patterns in page markdown (both md image + raw <img>) ---
 _LOCAL = r"(?:/private)?/files/[^)\s\"']+"
 MD_IMG = re.compile(r"(!\[[^\]]*\]\()\s*(" + _LOCAL + r")\s*(\))")
 HTML_IMG = re.compile(r"(<img\b[^>]*?\bsrc=[\"'])(" + _LOCAL + r")([\"'])", re.IGNORECASE)
@@ -44,16 +20,13 @@ WEBP_QUALITY = 82
 PRESIGN_TTL = 300       # seconds a tech image URL stays valid
 
 
-# --------------------------------------------------------------------------- #
 # configuration (all secrets live in site_config, never in git)
-# --------------------------------------------------------------------------- #
 def _conf(key: str, default=None):
     return frappe.conf.get(key, default)
 
 
 def is_configured() -> bool:
-    """Public manual imagery only needs the public bucket; tech serving
-    additionally needs r2_bucket_tech (checked at serve/fetch time)."""
+    """Public manual imagery only needs the public bucket; tech serving additionally needs r2_bucket_tech (checked at serve/fetch time)."""
     return bool(
         _conf("r2_endpoint")
         and _conf("r2_bucket_public")
@@ -86,13 +59,8 @@ def _client():
     )
 
 
-# --------------------------------------------------------------------------- #
-# image normalisation + content addressing
-# --------------------------------------------------------------------------- #
 def normalize_image(data: bytes, filename: str = "") -> tuple[bytes, str]:
-    """Fix orientation, cap the long edge, re-encode as WebP. Falls back to the
-    original bytes (and its extension) if the payload is not a decodable image.
-    Deterministic: identical inputs -> identical output -> identical hash -> dedup."""
+    """Fix orientation, cap the long edge, re-encode as WebP."""
     try:
         from PIL import Image, ImageOps
 
@@ -143,14 +111,10 @@ def public_url(sha: str, ext: str) -> str:
 
 
 def tech_ref(sha: str, ext: str) -> str:
-    """Stable, site-relative ref that survives sync to tenants; resolves through
-    the role-gated endpoint below."""
+    """Stable, site-relative ref that survives sync to tenants; resolves through the role-gated endpoint below."""
     return f"/api/method/wiki_press.assets.tech_image?sha={sha}&ext={ext}"
 
 
-# --------------------------------------------------------------------------- #
-# save-time rerouting of local image refs
-# --------------------------------------------------------------------------- #
 def _read_local(url_path: str) -> bytes | None:
     url_path = url_path.split("?", 1)[0]
     if url_path.startswith("/private/files/"):
@@ -189,10 +153,7 @@ def _route_space(route: str) -> str | None:
 
 
 def _doc_space(doc) -> str | None:
-    """Which manual space a page belongs to. Prefers doc.route, but on INSERT
-    the wiki hasn't generated the route yet at before_save time, so fall back to
-    walking parent_wiki_document up to the root group and matching the Wiki
-    Space that owns it."""
+    """Which manual space a page belongs to."""
     space = _route_space(doc.route or "")
     if space:
         return space
@@ -210,9 +171,7 @@ def _doc_space(doc) -> str | None:
 
 
 def rewrite_document_images(doc) -> bool:
-    """Reroute local image refs in a manual/manual-tecnico page to R2. Returns
-    True if the content changed. No-op unless R2 is configured and the page is
-    in one of the two manual spaces."""
+    """Reroute local image refs in a manual/manual-tecnico page to R2."""
     if not is_configured():
         return False
     space = _doc_space(doc)
@@ -246,9 +205,7 @@ def reroute_hook(doc, method=None):
         frappe.log_error(title="wiki_press: asset reroute failed", message=frappe.get_traceback())
 
 
-# --------------------------------------------------------------------------- #
 # tech image serving: role-gated -> short-lived presigned R2 URL
-# --------------------------------------------------------------------------- #
 def _require_tecnico_access():
     user = frappe.session.user
     if user == "Guest":
@@ -265,8 +222,7 @@ def _require_tecnico_access():
 
 @frappe.whitelist(allow_guest=False)
 def tech_image():
-    """Serve a manual-tecnico image: verify the caller may read the tech space,
-    then 302 to a short-lived presigned R2 URL. The R2 object stays private."""
+    """Serve a manual-tecnico image: verify the caller may read the tech space, then 302 to a short-lived presigned R2 URL."""
     sha = (frappe.form_dict.get("sha") or "").strip().lower()
     ext = (frappe.form_dict.get("ext") or "webp").strip().lower()
     if not _SHA_RE.match(sha) or not _EXT_RE.match(ext):
@@ -281,9 +237,7 @@ def tech_image():
     frappe.local.response["location"] = url
 
 
-# --------------------------------------------------------------------------- #
 # build-time resolution (used by the book PDF builder)
-# --------------------------------------------------------------------------- #
 def is_manual_asset_url(url: str) -> bool:
     base = (_conf("manual_assets_public_base") or "").rstrip("/")
     return bool(
@@ -293,9 +247,7 @@ def is_manual_asset_url(url: str) -> bool:
 
 
 def fetch_asset_bytes(url: str) -> bytes | None:
-    """Resolve a manual-asset URL to raw bytes for embedding into a book PDF.
-    Public CDN URL -> plain GET; tech api ref -> authenticated R2 get. Returns
-    None on any failure so the builder can fall back to an empty placeholder."""
+    """Resolve a manual-asset URL to raw bytes for embedding into a book PDF."""
     try:
         if "/api/method/wiki_press.assets.tech_image" in url:
             from urllib.parse import parse_qs, urlparse

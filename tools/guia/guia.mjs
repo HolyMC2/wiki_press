@@ -1,25 +1,5 @@
 #!/usr/bin/env node
-/**
- * guia: one source per «¿Cómo hago…?» guide → marked shots, critique,
- * wiki page + manifest + help rows + playbook stub, and a phone video.
- *
- *   node tools/guia/guia.mjs list
- *   node tools/guia/guia.mjs check   <area>/<slug>
- *   node tools/guia/guia.mjs shoot   <area>/<slug> [--site doco-mirror]
- *   node tools/guia/guia.mjs critique <area>/<slug>
- *   node tools/guia/guia.mjs build   <area>/<slug>
- *   node tools/guia/guia.mjs video   <area>/<slug> [--site doco-mirror]
- *   node tools/guia/guia.mjs all     <area>/<slug> [--site …]   shoot, video, critique, build
- *   node tools/guia/guia.mjs manual  <manual> --para equipo|dueno|soporte   the app's manual as a PDF
- *
- * Options: --guides <dir> (default tools/guia/guides), --fixtures <dir>,
- * --out <dir> (default $GUIA_OUT or <repo>/.scratch/guia), --site <first DNS
- * label of a lab site> (default: the bot secret's own site), --base <local
- * preview, e.g. http://localhost:5199: a lane's live preview over a lab site>,
- * --manuales <dir> (default tools/guia/manuales), --doco <doco checkout>
- * (build: copy the in-app card into it), --para <audiencia> (manual).
- * Wrap shoot, video and all in `heavy --` on the workstation. Guide: README.md.
- */
+/** guia: one source per «¿Cómo hago…?» guide → marked shots, critique, wiki page + manifest + help rows + playbook stub, and a phone video. */
 import path from 'node:path'
 import { loadGuide, listGuides, validateGuide } from './lib/guide.mjs'
 import { DEFAULT_GUIDES, DEFAULT_FIXTURES, DEFAULT_MANUALES, DEFAULT_OUT } from './lib/paths.mjs'

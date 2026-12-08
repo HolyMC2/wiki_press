@@ -1,4 +1,3 @@
-// I-10 (PLAN §3.4): labels with price and item code, from Productos › Etiquetas.
 // The walk stops before «Imprimir»: printing creates a print job on the site.
 // The label preview done drawing: the stage not busy, its frame loaded, no
 // «Dibujando las etiquetas…» in any frame, nothing in flight.

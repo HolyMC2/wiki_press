@@ -1,9 +1,4 @@
-"""Server-side syntax highlighting for book HTML.
-
-WeasyPrint runs no JavaScript, so the highlight.js classes the wiki uses on
-the web do nothing in a PDF. Post-process rendered HTML and replace fenced
-code blocks with pygments output (inline styles, print-friendly).
-"""
+"""Server-side syntax highlighting for book HTML."""
 
 import html as html_lib
 import re

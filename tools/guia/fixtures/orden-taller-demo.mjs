@@ -1,13 +1,4 @@
-/**
- * orden-taller-demo: the newest repair order of the lab's demo customer, the
- * charge caja holds for it.
- *
- * The «Anticipos y cobro de una orden» guides walk ONE order from reception to
- * the charge: anticipo in caja, the part, its price, the charge. Every shoot
- * starts on a fresh demo order seeded on a lab tenant with demo data only
- * (customer «Sofía Ramos», a «Pantalla Honor X7A» in stock); this fixture only
- * reads it.
- */
+/** orden-taller-demo: the newest repair order of the lab's demo customer, the charge caja holds for it. */
 const list = (get, doctype, filters, fields, extra = {}) =>
   get('frappe.client.get_list', { doctype, filters, fields, limit_page_length: 1, order_by: 'creation desc', ...extra })
 

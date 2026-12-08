@@ -1,11 +1,4 @@
-"""WeasyPrint rendering with a hardened fetcher and book-grade paged CSS.
-
-CSS notes (paid for in blood during P0):
-- ``target-counter(attr(href url), page)`` — the ``url`` type token is
-  REQUIRED; without it TOC page numbers silently disappear.
-- The cover uses a named page (``@page cover``) and an explicit
-  ``page-break-after`` so it owns its sheet.
-"""
+"""WeasyPrint rendering with a hardened fetcher and book-grade paged CSS."""
 
 import frappe
 
@@ -83,9 +76,7 @@ def build_css(book) -> str:
 
 
 def _is_allowed_resource(url: str) -> bool:
-	"""Allow data: URIs and file:// paths under the site/assets roots. Deny
-	every network scheme — all legitimate references were rewritten to
-	file:// by the builder, so anything else is a bug or an injection."""
+	"""Allow data: URIs and file:// paths under the site/assets roots."""
 	from wiki_press.builder.html_builder import resolve_local_file
 
 	if url.startswith("data:"):
@@ -101,8 +92,7 @@ def _is_allowed_resource(url: str) -> bool:
 
 
 def _hardened_url_fetcher():
-	"""A WeasyPrint URLFetcher (the only fetcher API WeasyPrint 69+ accepts) that
-	fetches allowed resources and answers everything else with an empty body."""
+	"""A WeasyPrint URLFetcher (the only fetcher API WeasyPrint 69+ accepts) that fetches allowed resources and answers everything else with an empty body."""
 	from weasyprint import URLFetcher
 	from weasyprint.urls import URLFetcherResponse
 

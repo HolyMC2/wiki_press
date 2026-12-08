@@ -1,11 +1,4 @@
-"""Export a Wiki Space to a git repo — the push half upstream doesn't have.
-
-Layout matches exactly what upstream ``wiki.wiki.git_sync.build_nodes``
-infers back: folders = groups, ``<slug>.md`` leaves with YAML front matter
-(title/slug/published/order), folder landing content in ``README.md``, and
-images copied to ``assets/`` with repo-relative links (so the importer
-re-imports them per site instead of pointing at the master's /files URLs).
-"""
+"""Export a Wiki Space to a git repo — the push half upstream doesn't have."""
 
 import os
 import re
@@ -136,9 +129,7 @@ def export_space_to_worktree(space_name: str, root: str, root_document: str | No
 
 
 def publish_target(target_name: str) -> dict:
-	"""Export + commit + push one Wiki Publish Target. Returns push info.
-	Records last_status/last_error on the target so a non-console operator can
-	see the outcome on the form."""
+	"""Export + commit + push one Wiki Publish Target."""
 	target = frappe.get_doc("Wiki Publish Target", target_name)
 	if not target.enabled:
 		return {"pushed": False, "reason": "disabled"}

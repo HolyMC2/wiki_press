@@ -1,9 +1,4 @@
-/**
- * A product a running promotion lowers by itself at the register, read from the site:
- * a live price promotion on a category (Fidelidad shows it as `rule:<name>`, a percent off, no
- * coupon), and a product of that category with a price on the public list, a tidy name and a
- * search that finds only clean rows (as `catalogo-con-precio`). Reads only.
- */
+/** A product a running promotion lowers by itself at the register, read from the site: a live price promotion on a category (Fidelidad shows it as `rule:<name>`, a percent off, no coupon), and a product of that category with a price on the public list, a tidy name and a search that finds only clean rows (as `catalogo-con-precio`). */
 import { shopNames } from '../lib/fixtures.mjs'
 import { tidyName } from './catalogo-con-precio.mjs'
 

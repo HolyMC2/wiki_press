@@ -1,10 +1,4 @@
-"""Unit tests for the R2 manual-image store logic (no live R2 needed).
-
-The R2 round-trip (put/presign) is covered by the live lab test once
-credentials are configured; here we lock the deterministic parts: image
-normalisation, save-time URL rerouting for both spaces, access gating and
-the build-time asset detector.
-"""
+"""Unit tests for the R2 manual-image store logic (no live R2 needed)."""
 
 import io
 from unittest.mock import patch

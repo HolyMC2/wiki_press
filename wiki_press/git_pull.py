@@ -1,14 +1,4 @@
-"""Pull a git repo into a git-synced Wiki Space using upstream's own sync
-engine over a LOCAL git transport.
-
-Upstream's ``wiki.wiki.git_sync`` documents its ``_fetch_*`` helpers as the
-transport seam ("module-level so tests can monkeypatch them — the engine
-itself is transport-agnostic"). We use exactly that seam: clone/fetch the
-repo with plain git, then serve head/tree/blob lookups from the local clone.
-
-Why: works with ANY remote (no per-site GitHub App), no secrets sprawl, and
-every reconciliation/read-only/logging behavior stays upstream's.
-"""
+"""Pull a git repo into a git-synced Wiki Space using upstream's own sync engine over a LOCAL git transport."""
 
 import re
 import subprocess
@@ -42,11 +32,7 @@ def backoff_minutes(failures: int) -> int:
 
 
 def _failure_text(exc: BaseException) -> str:
-	"""The text a failed fetch leaves on the source and in the Error Log.
-
-	frappe messages from git_repo already carry git's redacted stderr. Other
-	exceptions keep their class and message, except a timeout, whose message
-	would repeat the git argv (and with it the per-command auth header)."""
+	"""The text a failed fetch leaves on the source and in the Error Log."""
 	if isinstance(exc, subprocess.TimeoutExpired):
 		text = f"git timed out after {exc.timeout} s"
 	elif isinstance(exc, frappe.ValidationError):
@@ -57,15 +43,12 @@ def _failure_text(exc: BaseException) -> str:
 
 
 def _error_key(error: str | None) -> str:
-	"""The part of an error that says what failed. git's network errors carry
-	a timing ("after 133042 ms") and tracebacks carry line numbers, so digit
-	runs do not count as a change."""
+	"""The part of an error that says what failed."""
 	return re.sub(r"\d+", "N", error or "")
 
 
 def _should_log(source, error: str) -> bool:
-	"""One Error Log when a failure streak starts or its error text changes,
-	then at most one every RELOG_AFTER_HOURS while it repeats."""
+	"""One Error Log when a failure streak starts or its error text changes, then at most one every RELOG_AFTER_HOURS while it repeats."""
 	if not cint(source.consecutive_failures) or _error_key(source.last_error) != _error_key(error):
 		return True
 	last_logged = frappe.db.get_value(
@@ -80,10 +63,7 @@ def _should_log(source, error: str) -> bool:
 
 
 def _record_failure(source, error: str, title: str = "wiki_press: pull failed") -> dict:
-	"""Record a failed pull on the source and push its next scheduled try out.
-
-	Returns instead of raising: a raise into the job runner rolls this record
-	back and logs a fresh Error Log on every run."""
+	"""Record a failed pull on the source and push its next scheduled try out."""
 	failures = cint(source.consecutive_failures) + 1
 	next_attempt = add_to_date(now_datetime(), minutes=backoff_minutes(failures))
 	if _should_log(source, error):
@@ -111,9 +91,7 @@ def _record_failure(source, error: str, title: str = "wiki_press: pull failed") 
 
 
 def assert_transport_contract() -> None:
-	"""Fail loudly at rebase if upstream's fetch seam changed shape. The pull
-	mechanism monkeypatches these four module-level functions; a rename or
-	arity change would otherwise fail silently or hit real GitHub."""
+	"""Fail loudly at rebase if upstream's fetch seam changed shape."""
 	import inspect
 
 	import wiki.wiki.git_sync as git_sync
@@ -164,8 +142,7 @@ def _local_transport(clone_path: str):
 
 
 def _ensure_space_sync_fields(source) -> None:
-	"""upstream sync_space validates repo_full_name/branch and only runs on
-	git_synced spaces — satisfy it without a GitHub App."""
+	"""upstream sync_space validates repo_full_name/branch and only runs on git_synced spaces — satisfy it without a GitHub App."""
 	updates = {}
 	space = frappe.db.get_value(
 		"Wiki Space",
@@ -291,8 +268,7 @@ def pull_now(source: str) -> dict:
 
 
 def pull_all_enabled() -> None:
-	"""Scheduler entry: pull every enabled source that is due, isolated per
-	source. A source that failed waits until its next_attempt_after."""
+	"""Scheduler entry: pull every enabled source that is due, isolated per source."""
 	due_by = add_to_date(now_datetime(), minutes=SCHEDULE_SLACK_MINUTES)
 	for row in frappe.get_all(
 		"Wiki Pull Source", filters={"enabled": 1}, fields=["name", "next_attempt_after"]

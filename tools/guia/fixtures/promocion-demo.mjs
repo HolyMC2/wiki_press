@@ -1,15 +1,4 @@
-/**
- * A category for «Nueva promoción», read from the site (never written here):
- *
- * - `necesita: 'libre'` (default): a sales category with at least three products that no running
- *   or scheduled promotion reaches. Two equal price promotions on one product stop it from being
- *   priced, so Fidelidad refuses a second one, and the walk needs a category with none.
- * - `necesita: 'en_curso'`: the promotion the «poner» walk started (VALOR % on a category, by
- *   itself), for the guide that pauses and ends it.
- *
- * The walk itself starts and ends the promotion on the lab site, so a reshoot of both guides in
- * order finds the same screens.
- */
+/** A category for «Nueva promoción», read from the site (never written here): */
 import { shopNames } from '../lib/fixtures.mjs'
 
 export const VALOR = 20

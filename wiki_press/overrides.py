@@ -1,11 +1,4 @@
-"""Doctype-class overrides (wired via hooks.override_doctype_class).
-
-WikiDocumentRenderer.render() builds its context straight from
-``WikiDocument.get_web_context()`` and renders the template itself — the
-standard website pipeline (and its ``update_website_context`` hook) never
-runs for wiki pages. Overriding the doctype class is the supported way to
-intercept that path without forking wiki.
-"""
+"""Doctype-class overrides (wired via hooks.override_doctype_class)."""
 
 import frappe
 from wiki.frappe_wiki.doctype.wiki_document.wiki_document import WikiDocument

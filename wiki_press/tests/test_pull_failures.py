@@ -1,11 +1,4 @@
-"""A pull source whose remote is gone backs off and logs once.
-
-The case it guards: a tenant help copy whose hub repo is not where its
-remote_url points (a site moved to another cell while the hub stayed on the
-first one's bench). Every 30-minute run used to raise before the source
-recorded anything, so the source never showed the error and each run added an
-Error Log row.
-"""
+"""A pull source whose remote is gone backs off and logs once."""
 
 import os
 import subprocess
@@ -46,8 +39,7 @@ class TestPullFailureBackoff(HubFixture, FrappeTestCase):
 		)
 
 	def _run_schedule(self, name: str) -> list[str]:
-		"""Run pull_all_enabled; return which of this test's sources it queued
-		and run those jobs inline (other tests' sources are only queued)."""
+		"""Run pull_all_enabled; return which of this test's sources it queued and run those jobs inline (other tests' sources are only queued)."""
 		queued = []
 		with patch("frappe.enqueue", side_effect=lambda method, **kw: queued.append((method, kw))):
 			pull_all_enabled()
@@ -220,8 +212,7 @@ class TestPullFailureBackoff(HubFixture, FrappeTestCase):
 		self.assertEqual(self._error_logs(source.name) - logs_before, 1)
 
 	def test_a_space_sync_that_ends_in_error_backs_off(self):
-		"""upstream sync_space swallows its own errors and only marks the space;
-		the pull must not count that as a full pull."""
+		"""upstream sync_space swallows its own errors and only marks the space; the pull must not count that as a full pull."""
 		import wiki.wiki.git_sync as git_sync
 
 		self._publish_into(self.hub, f"e{self.suffix}", {"Uno": "# Uno\n\nhola.\n"})

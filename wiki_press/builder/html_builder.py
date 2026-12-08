@@ -1,13 +1,4 @@
-"""Assemble one combined HTML document for a Wiki Book.
-
-The whole point of the exporter is a SINGLE HTML document rendered in a
-SINGLE WeasyPrint pass — that is the only way to get a unified TOC with page
-numbers, continuous numbering and one PDF outline. Never concatenate PDFs.
-
-Rendering parity: pages are rendered with the wiki's own markdown renderer
-(``wiki.wiki.markdown.render_markdown``) so callouts, tables and embeds look
-the same as on the web.
-"""
+"""Assemble one combined HTML document for a Wiki Book."""
 
 import os
 import re
@@ -100,10 +91,7 @@ SRC_RE = re.compile(r'\bsrc="([^"]+)"')
 
 
 def _rewrite_remote_assets(html: str) -> str:
-	"""Central manual-asset URLs (R2 public CDN / role-gated tech ref) are
-	downloaded to a temp file and rewritten to file:// so the hardened
-	WeasyPrint fetcher (which denies every network scheme) still embeds them.
-	Anything that isn't a manual asset is left for _rewrite_local_images."""
+	"""Central manual-asset URLs (R2 public CDN / role-gated tech ref) are downloaded to a temp file and rewritten to file:// so the hardened WeasyPrint fetcher (which denies every network scheme) still embeds them."""
 	from wiki_press import assets
 
 	cache: dict[str, str] = {}

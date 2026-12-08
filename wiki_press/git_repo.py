@@ -1,10 +1,4 @@
-"""Thin git-CLI plumbing shared by git_publish (push) and git_pull (fetch).
-
-Works with any git remote — file:// paths, plain https, or ssh. Credentials
-are never stored in doctypes: an https token comes from site_config
-(``wiki_press_git_token``) and is injected into the remote URL only for the
-lifetime of a command.
-"""
+"""Thin git-CLI plumbing shared by git_publish (push) and git_pull (fetch)."""
 
 import os
 import re
@@ -27,8 +21,7 @@ _ALLOWED_URL_RE = re.compile(r"^(https://|ssh://|git@|file:///)")
 
 
 def validate_remote_url(url: str) -> None:
-	"""Reject remote URLs that could smuggle a shell (ext::), credentials in
-	the netloc, an option (leading '-'), or an unvetted scheme."""
+	"""Reject remote URLs that could smuggle a shell (ext::), credentials in the netloc, an option (leading '-'), or an unvetted scheme."""
 	url = (url or "").strip()
 	if not url:
 		frappe.throw("Remote URL is required")
@@ -72,9 +65,7 @@ def _cache_root() -> str:
 
 
 def _auth_args(remote_url: str) -> list[str]:
-	"""Per-command auth for https remotes: an Authorization header passed via
-	`-c http.extraHeader`, so the token never lands in .git/config or argv of
-	a URL. Empty for ssh/file:// remotes (they carry their own auth or none)."""
+	"""Per-command auth for https remotes: an Authorization header passed via `-c http.extraHeader`, so the token never lands in .git/config or argv of a URL."""
 	token = frappe.conf.get("wiki_press_git_token")
 	if token and remote_url.startswith("https://"):
 		import base64
@@ -107,11 +98,7 @@ def run_git(args: list[str], cwd: str | None = None) -> str:
 
 
 def ensure_work_clone(remote_url: str, branch: str, cache_key: str) -> str:
-	"""Clone (or fetch+reset) a working copy of ``branch``. Returns its path.
-
-	An empty remote (no branch yet) yields an initialized clone on a fresh
-	local branch, so the first publish can create the branch.
-	"""
+	"""Clone (or fetch+reset) a working copy of ``branch``. Returns its path."""
 	# Key the cache by remote too: doc names can repeat (test rollbacks rewind
 	# naming series; retargeted docs keep their name) and a stale clone for a
 	# different remote silently yields "nothing to commit".
@@ -153,8 +140,7 @@ def head_sha(clone_path: str) -> str | None:
 
 
 def ls_blobs(clone_path: str, ref: str = "HEAD") -> list[dict]:
-	"""Flat blob listing shaped like the GitHub tree API entries the upstream
-	sync engine consumes: [{"path", "sha", "type": "blob"}, ...]."""
+	"""Flat blob listing shaped like the GitHub tree API entries the upstream sync engine consumes: [{"path", "sha", "type": "blob"}, ...]."""
 	out = run_git(["ls-tree", "-r", "-z", ref], cwd=clone_path)
 	entries = []
 	for line in out.split("\0"):
@@ -180,9 +166,7 @@ def cat_blob(clone_path: str, sha: str) -> bytes:
 
 
 def commit_and_push(clone_path: str, branch: str, remote_url: str, message: str) -> str | None:
-	"""Commit staged+unstaged changes and push. Returns the new sha, or None
-	when there was nothing to commit. Raises on a rejected (non-fast-forward)
-	push so the caller does not record a phantom last_pushed_sha."""
+	"""Commit staged+unstaged changes and push."""
 	validate_ref(branch)
 	run_git(["add", "-A"], cwd=clone_path)
 	status = run_git(["status", "--porcelain"], cwd=clone_path)

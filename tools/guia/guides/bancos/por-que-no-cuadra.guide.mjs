@@ -1,4 +1,4 @@
-// Bancos, nivel 3 (PLAN §12.5): why an account does not agree, reason by reason. Before 11-16: not possible in the app.
+// Bancos, nivel 3 (PLAN §12.5): why an account does not agree, reason by reason.
 import { cuentaRoute, RAZON, SHEET_READY, BUSY, TECNICO, AYUDA } from './_comun.mjs'
 
 const SIN_BANCO = '[aria-label="Filtrar movimientos"] button:has-text("Sin banco")'

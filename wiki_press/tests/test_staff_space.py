@@ -1,18 +1,4 @@
-"""Staff-space serving contract (B3 ops manuals).
-
-The staff ops manuals live in a SEPARATE, non-guest Wiki Space (route
-`manual-staff`) so panel screenshots + money procedures are never public. This
-proves the two properties that stance depends on:
-
-1. A space with NO role rows is login-only: anonymous Guests are denied (404 via
-   check_space_access), a logged-in non-manager staff user reads it. (Contrast the
-   public manual, which carries a Guest role — covered by test_public_manual.)
-
-2. The wiki_press pipeline moves DOCUMENTS, not Wiki Space Role rows: a non-guest
-   master, published to a hub and pulled into a fresh non-guest mirror, keeps the
-   content AND stays login-only on the mirror. The staff-only posture is therefore
-   per-site and cannot be accidentally made public in transit.
-"""
+"""Staff-space serving contract (B3 ops manuals)."""
 
 import os
 import subprocess

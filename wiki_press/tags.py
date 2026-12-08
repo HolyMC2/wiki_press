@@ -1,11 +1,4 @@
-"""Content tags for wiki pages (cross-cutting facets the tree can't express).
-
-Storage: Custom Field ``wiki_tags`` (Table MultiSelect -> Wiki Tag) on
-Wiki Document, shipped as a fixture. Rendering: chips injected into the web
-context by the doctype-class override. Search: tag names are appended to the
-indexed text by a search subclass sharing upstream's index file, so the wiki's
-own Ctrl+K finds tagged pages by tag name. Browse: /etiquetas.
-"""
+"""Content tags for wiki pages (cross-cutting facets the tree can't express)."""
 
 import frappe
 
@@ -34,14 +27,7 @@ def render_tag_chips(tags: list[str]) -> str:
 
 
 def reindex_on_tag_change(doc, method=None):
-	"""doc_events: reindex a Wiki Document when its tags change via Desk.
-
-	A tags-only edit changes no upstream-indexed field, so frappe's own
-	update_doc_index skips it. We reindex directly through the (patched)
-	upstream class, whose prepare_document now carries tag text. Best-effort:
-	never block a save. NB: enqueue_reindex/add_to_queue was removed upstream
-	— call index_doc directly.
-	"""
+	"""doc_events: reindex a Wiki Document when its tags change via Desk."""
 	if not doc.has_value_changed("wiki_tags"):
 		return
 	try:
@@ -56,11 +42,7 @@ MAX_TAGGED_ROWS = 2000
 
 
 def accessible_tagged_documents(tag: str | None = None) -> dict[str, list[dict]]:
-	"""Tag -> published+readable documents map for the /etiquetas page.
-
-	Capped and space-access-filtered. Longest-route-first space matching so
-	``manual-usuario`` wins over ``manual`` for a page under it.
-	"""
+	"""Tag -> published+readable documents map for the /etiquetas page."""
 	from wiki.permissions import can_read_space
 
 	rows = frappe.get_all(

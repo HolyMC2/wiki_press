@@ -1,7 +1,4 @@
-"""Round-trip guarantee: what git_publish exports, upstream's sync engine
-imports back identically. This is the test that catches format drift between
-our exporter and the wiki version we're pinned to.
-"""
+"""Round-trip guarantee: what git_publish exports, upstream's sync engine imports back identically."""
 
 import os
 import subprocess
@@ -50,9 +47,7 @@ def _make_space(suffix: str, route_prefix: str, pages: dict[str, str]):
 
 
 class HubFixture:
-	"""A bare hub repo in a temp dir, the shape of the bench-local manual hub.
-	Mix in before FrappeTestCase; not a TestCase itself, so importing it from
-	another test module does not run this module's tests twice."""
+	"""A bare hub repo in a temp dir, the shape of the bench-local manual hub."""
 
 	def setUp(self):
 		super().setUp()

@@ -1,17 +1,4 @@
-/**
- * banco-demo: an invented business's bank, card and cash for the Bancos guides.
- *
- * A lab mirror holds real books (people's names in transfer descriptions, real
- * balances), so the Bancos screens are never shot with its answers: every call
- * these screens make is answered here (rewrite.mjs installAnswers) with data of
- * the shape crm/api/bancos.py and crm/api/bancos_cuadre.py return. The screens
- * are the app's own code; only the numbers and names are made up. The company
- * and the permissions come from the site, renamed to «Tu empresa».
- *
- * The cuadre adds up: bank − books = 48,250.00 − 45,120.50 = 3,129.50
- *   = pares 0 + solo_banco 2,329.50 + solo_libros 1,800.00 + antes −1,000.00.
- * Dates count back from today in the shop's zone, so a reshoot stays current.
- */
+/** banco-demo: an invented business's bank, card and cash for the Bancos guides. */
 import { shopNames } from '../lib/fixtures.mjs'
 
 const ZONE = 'America/Mazatlan'

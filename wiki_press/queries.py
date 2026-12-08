@@ -1,8 +1,4 @@
-"""Read-only tree queries against Wiki Document.
-
-Kept separate from the builder so the traversal contract (what is included,
-in which order) has exactly one home.
-"""
+"""Read-only tree queries against Wiki Document."""
 
 import frappe
 
@@ -19,13 +15,7 @@ DOC_FIELDS = [
 
 
 def walk_space_tree(space_name: str, root_document: str | None = None) -> list[dict]:
-	"""Return the published tree of a Wiki Space as a flat, ordered list.
-
-	Each entry is the Wiki Document dict plus a ``depth`` key (1 = direct
-	child of the root). Groups appear before their children; siblings follow
-	``sort_order``. Unpublished documents are pruned together with their
-	subtree. External-link nodes carry no content and are skipped.
-	"""
+	"""Return the published tree of a Wiki Space as a flat, ordered list."""
 	root = root_document or frappe.db.get_value("Wiki Space", space_name, "root_group")
 	if not root:
 		frappe.throw(f"Wiki Space {space_name} has no root group")

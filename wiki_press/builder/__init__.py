@@ -109,7 +109,7 @@ def build(book_name: str, task_id: str | None = None, force: bool = False) -> di
 
 	# No explicit commit: the RQ job wrapper / request lifecycle commits on
 	# success. Committing here broke FrappeTestCase rollback and leaked test
-	# spaces into a live site (bit docs.lab 2026-07-10).
+	# spaces into a live site.
 	book.db_set(
 		{
 			"last_built_on": frappe.utils.now(),
@@ -135,8 +135,7 @@ def _space_is_guest_readable(space: str) -> bool:
 
 
 def _book_file_privacy_drifted(book) -> bool:
-	"""True when the cached File's is_private disagrees with what the space's
-	current guest-readability implies."""
+	"""True when the cached File's is_private disagrees with what the space's current guest-readability implies."""
 	should_be_public = bool(book.public_download) and _space_is_guest_readable(book.space)
 	for f in frappe.get_all(
 		"File",
@@ -149,10 +148,7 @@ def _book_file_privacy_drifted(book) -> bool:
 
 
 def reprivatize_books_for_space(doc, method=None) -> None:
-	"""doc_events on Wiki Space: guest-readability may have changed. For any
-	book whose cached file now sits in the wrong folder, delete the stale
-	file immediately (closes a public hole at once) and enqueue a rebuild to
-	regenerate it with correct privacy."""
+	"""doc_events on Wiki Space: guest-readability may have changed."""
 	space = doc.name if hasattr(doc, "name") else doc
 	for book_name in frappe.get_all("Wiki Book", filters={"space": space}, pluck="name"):
 		book = frappe.get_doc("Wiki Book", book_name)
