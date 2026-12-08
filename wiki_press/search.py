@@ -37,4 +37,3 @@ _install_tag_enrichment()
 class WikiPressSearch(WikiSQLiteSearch):
 	"""Registered in the sqlite_search hook only so this module is imported (installing the patch above)."""
 
-	pass
