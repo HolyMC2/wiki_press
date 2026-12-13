@@ -10,6 +10,7 @@ product manual needs on top of the upstream wiki, with **zero core edits**:
 | Git pull (local transport) | ✅ | Drive upstream's sync engine from a plain git clone — any remote, no GitHub App, content read-only on the target |
 | Canonical SEO | ✅ | Point synced tenant copies' `rel=canonical` at the master docs domain |
 | Contextual help | ✅ | Map DocTypes / POS screens / storefront pages to manual routes; «Manual» entry in the Desk Help menu |
+| Courses | ✅ | Ship a course as files and put it into a Wiki Space as drafts, then publish it |
 
 ## How it fits together
 
@@ -44,6 +45,16 @@ A full pull (the space ends in *Success*), re-enabling the source, or a change
 to its remote, branch or subdir clears the wait. The Error Log gets one row when
 a failure streak starts or its error changes (numbers such as git's timings do
 not count), then at most one a day.
+
+**Courses** — a course ships as Markdown under `wiki_press/cursos/<course>/`,
+in the layout *Git publish* writes (front matter `title`, `slug`, `order`,
+`published`; the folder's `README.md` names its group). On the site where the
+space is edited, `bench --site <site> execute wiki_press.courses.install
+--kwargs '{"course": "<course>", "space": "<space route>"}'` creates or updates
+the group and its pages as drafts; add `"publish": 1` to publish them. Running
+it again changes only what the files changed. A space that is a pulled copy is
+refused. `certificacion-partners` is the partner certification course: an
+overview, four lessons and the practical exam's checklist.
 
 **Credentials** — never in doctypes. https remotes read
 `wiki_press_git_token` from site_config; `file://` and ssh remotes need none.

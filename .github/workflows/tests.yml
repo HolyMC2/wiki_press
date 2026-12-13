@@ -6,8 +6,9 @@
 # against remotes taken from a DocType field, so its validators are a security
 # surface, not a nicety.
 #
-# The scope is deliberately small and honest, and there is NO test step. All
-# seven test files are FrappeTestCase subclasses that create wiki pages and
+# The scope is deliberately small and honest: its one test step is the module
+# that needs no site (`test_course_pages.py`, the courses shipped as files). The
+# other test files are FrappeTestCase subclasses that create wiki pages and
 # spaces; stubbing `frappe.tests.utils.FrappeTestCase` down to
 # `unittest.TestCase` was measured on 2026-09-12 and leaves most of them failing
 # on real document work. `test_security.py` gets closest — 5 of 7 pass — but
@@ -79,7 +80,7 @@ jobs:
       - name: Install tooling
         run: |
           python -m pip install --upgrade pip
-          pip install ruff==0.14.14
+          pip install ruff==0.14.14 pyyaml==6.0.3
 
       - name: Ruff — syntax and undefined names
         run: python -m ruff check --select E9,F63,F7,F82,F821 wiki_press
@@ -91,3 +92,8 @@ jobs:
       # swallowed errors. The second command is the check's own tests.
       - name: Slop — what the change adds
         run: python scripts/ci/check_slop.py && python -m unittest discover -s scripts/ci -p test_check_slop.py
+
+      # The courses under wiki_press/cursos: every file reads, links resolve, the wording is the
+      # reader's and the exam's sums hold.
+      - name: Course pages
+        run: python -m unittest wiki_press/tests/test_course_pages.py
