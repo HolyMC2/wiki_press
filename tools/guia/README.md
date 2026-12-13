@@ -230,5 +230,4 @@ screen that fails is an app defect to fix, not something to crop around.
 `build` output is what a wiki release kit loads (the posawesome promociones
 manifest shape plus `area`, `route`, `video`). Pending pieces of the plan's
 pipeline: `guia steps` (measured taps), `guia kit` (parameterized prod kit),
-the bot corpus entry and the Shop Manual template, and `SPA Route` help rows,
-which wait for the Wiki Help Mapping type (WP-1).
+the bot corpus entry and the Shop Manual template.

@@ -1,5 +1,8 @@
 Desk Page,Página
 POS Screen,Pantalla de caja
 Storefront Page,Página de la tienda
-Exact name (e.g. Sales Invoice). Use * for every screen of that type.,Nombre exacto (p. ej. Sales Invoice). * = para todas las pantallas de ese tipo.
+SPA Route,Pantalla de una aplicación
+"Exact name (e.g. Sales Invoice). For an SPA Route, the start of the address (e.g. /crm/equipo): it answers every screen under it, and the longest one wins. Use * for every screen of that type.","Nombre exacto (p. ej. Sales Invoice). Para una pantalla de aplicación, el inicio de su dirección (p. ej. /crm/equipo): responde por todas las pantallas que cuelgan de ahí, y gana la más larga. * = para todas las pantallas de ese tipo."
+"Write the start of the screen's address, beginning with /: for example /crm/equipo.","Escribe el inicio de la dirección de la pantalla, empezando con /: por ejemplo /crm/equipo."
+That is not an address of the system,Eso no es una dirección del sistema
 "Plain address, no password in it. Muelle sets the access key on the server.","Dirección simple, sin contraseña. Muelle configura la clave de acceso en el servidor."

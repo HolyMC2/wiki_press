@@ -2,6 +2,20 @@
 
 Newest entry first. An entry says what changed and why, the lane, and any migration or rollback step.
 
+## 2026-12-13 — A screen of an app opens the manual page of its section (lane ayuda-ruta-spa, with doco; not deployed)
+
+- **Why:** help rows named a Desk form, a Desk page, a register screen or a storefront page by its exact name. The screens people work on (`/crm/equipo/persona/x`, `/posapp/pos/returns`, `/taller/orders/RO-1`) have an address, not a name, and one row per address is not possible. The guide tool already wrote «SPA Route» rows and had to set them apart because the DocType refused the type.
+- **Change:**
+  - *Wiki Help Mapping* accepts the context type **SPA Route**. Its key is the start of an address; a screen opens the row with the longest key above it, by whole segments (`/crm/equipos` is not under `/crm/equipo`), then the type's `*`. `wiki_press/help_paths.py` (no site needed) cleans an address and lists its starts; `help_routes.py` reads the rows in one query. The other types keep their exact match. A key is stored clean (no query, no trailing slash); one that is not an address of the system is refused with what to write.
+  - `get_help_url` resolves through it; its answer is unchanged for the old types.
+  - **New, open to guests:** `wiki_press.api.help_route(context_type, context_key)` → `{"route": …}` or `{}`. A site with no manual of its own (every tenant since the manual left them) asks the manual's site which page a screen opens; `get_help_url` needs a session there, which a tenant's server does not have. GET only, 300 calls a minute per address, the type checked against the DocType's own options, the key cut at 512 characters, and nothing in the answer but the route of an enabled row: no count, no row name, no reason. What a guest can learn is which manual page an address maps to; those pages are the public manual.
+  - 32 rows in `fixtures/wiki_help_mapping.json`: POS Closing Shift, POS Opening Shift, POS Cash Movement, Purchase Invoice, Payment Entry, Bank Transaction, Warranty Claim and Employee, and the main sections of `/crm`, `/posapp`, `/taller`, `/scan` and `/mercado`. Each points at a page that is in the manual today (checked against the copy of the manual doco packages, 2026-11-06); Warranty Claim and Bank Transaction take the nearest page there is.
+  - The guide tool writes «SPA Route» rows with the others (`tools/guia/lib/render.mjs`).
+- **Fixed on the way:** a row written by hand took the counter's next number, which the shipped rows never counted, so on a site whose counter was behind them the save failed with a duplicate name (`WHM-00003`). Seen on a fresh site: 6 errors, the existing `test_get_help_url_resolution` among them. The DocType now passes over a number that is taken. Without it these 32 rows would have widened the gap on the manual's site.
+- **Tests:** `wiki_press/tests/test_help_paths.py` (3, no site; a new «Help paths» step in `tests.yml`). On a `wiki` lease, `--lightmode`: `test_build_and_help` 11/11 (7 new: the longest row wins, whole segments, a row switched off, the stored key, the shipped rows, the guest answer and its limit, the number of a hand-written row), `test_wiki_book` 5/5, `test_security` 7/7. `node --test tools/guia/test/*.test.mjs` 93/93.
+- **Lease note:** on the `wiki` profile `bench run-tests` without `--lightmode` stops before any test («DocType Payment Gateway not found» while Frappe prepares records for linked doctypes the profile does not install).
+- Migrate: the DocType's options and the fixture rows arrive with `bench migrate` on the manual's site. Rollback: revert; rows of type SPA Route then fail validation on save and stop answering.
+
 ## 2026-12-13 — Partner certification course (lane partners-certificacion; not published)
 
 - **Why:** the partner programme page says its free certification «está en preparación»: there was no course to link, and Boat can already mark a partner certified.

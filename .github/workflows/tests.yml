@@ -97,3 +97,7 @@ jobs:
       # reader's and the exam's sums hold.
       - name: Course pages
         run: python -m unittest wiki_press/tests/test_course_pages.py
+
+      # The addresses a screen's help is looked up under: the path alone, whole segments, longest first.
+      - name: Help paths
+        run: python -m unittest wiki_press/tests/test_help_paths.py

@@ -119,10 +119,12 @@ test('the page follows the template: who, summary, steps with shots, y si, asist
   assert.ok(!md.includes('# ¿Cómo'), 'the wiki prints the title itself')
 })
 
-test('help rows: accepted types go to the fixture, SPA routes wait apart', () => {
-  const { rows, pending } = helpRows({ ...GOOD, route: 'manual/inventario/algo' })
-  assert.deepEqual(rows, [{ doctype: 'Wiki Help Mapping', context_type: 'DocType', context_key: 'Item', wiki_route: 'manual/inventario/algo', enabled: 1 }])
-  assert.equal(pending[0].context_type, 'SPA Route')
+test('help rows: accepted types go to the fixture, SPA routes among them; another type waits apart', () => {
+  const row = (context_type, context_key) => ({ doctype: 'Wiki Help Mapping', context_type, context_key, wiki_route: 'manual/inventario/algo', enabled: 1 })
+  const help = [...GOOD.help, { context_type: 'Pantalla nueva', context_key: 'x' }]
+  const { rows, pending } = helpRows({ ...GOOD, help, route: 'manual/inventario/algo' })
+  assert.deepEqual(rows, [row('DocType', 'Item'), row('SPA Route', '/crm/productos')])
+  assert.deepEqual(pending, [row('Pantalla nueva', 'x')])
 })
 
 test('playbook stub carries the marker and keeps the hand-written part', () => {

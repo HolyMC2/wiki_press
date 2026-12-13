@@ -350,5 +350,261 @@
   "context_key": "Coupon Code",
   "wiki_route": "manual/promociones-y-descuentos/cupon-para-redes-o-whatsapp",
   "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00045",
+  "context_type": "DocType",
+  "context_key": "POS Closing Shift",
+  "wiki_route": "manual/punto-de-venta/cierre-de-turno",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00046",
+  "context_type": "DocType",
+  "context_key": "POS Opening Shift",
+  "wiki_route": "manual/punto-de-venta/abrir-el-punto-de-venta-e-iniciar-turno",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00047",
+  "context_type": "DocType",
+  "context_key": "POS Cash Movement",
+  "wiki_route": "manual/punto-de-venta/movimientos-de-efectivo-gastos-y-depósitos-de-caja",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00048",
+  "context_type": "DocType",
+  "context_key": "Purchase Invoice",
+  "wiki_route": "manual/contabilidad-y-contabot/gastos-recurrentes-renta-nómina-luz-suscripciones",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00049",
+  "context_type": "DocType",
+  "context_key": "Payment Entry",
+  "wiki_route": "manual/clientes-cobranza-y-crédito/pagos-pendientes-cobranza",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00050",
+  "context_type": "DocType",
+  "context_key": "Bank Transaction",
+  "wiki_route": "manual/contabilidad-y-contabot/conciliación-bancaria-bbva",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00051",
+  "context_type": "DocType",
+  "context_key": "Warranty Claim",
+  "wiki_route": "manual/punto-de-venta/devoluciones-y-cancelaciones",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00052",
+  "context_type": "DocType",
+  "context_key": "Employee",
+  "wiki_route": "manual/nómina-y-equipo-beta/empleados-asistencia-y-recibos-de-nómina",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00053",
+  "context_type": "SPA Route",
+  "context_key": "/crm",
+  "wiki_route": "manual",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00054",
+  "context_type": "SPA Route",
+  "context_key": "/crm/equipo",
+  "wiki_route": "manual/nómina-y-equipo-beta/empleados-asistencia-y-recibos-de-nómina",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00055",
+  "context_type": "SPA Route",
+  "context_key": "/crm/bancos",
+  "wiki_route": "manual/contabilidad-y-contabot/conciliación-bancaria-bbva",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00056",
+  "context_type": "SPA Route",
+  "context_key": "/crm/cobranza",
+  "wiki_route": "manual/clientes-cobranza-y-crédito/pagos-pendientes-cobranza",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00057",
+  "context_type": "SPA Route",
+  "context_key": "/crm/gastos",
+  "wiki_route": "manual/contabilidad-y-contabot/gastos-recurrentes-renta-nómina-luz-suscripciones",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00058",
+  "context_type": "SPA Route",
+  "context_key": "/crm/productos",
+  "wiki_route": "manual/catálogo-precios-y-existencias/administrar-artículos-y-precios",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00059",
+  "context_type": "SPA Route",
+  "context_key": "/crm/compras",
+  "wiki_route": "manual/inventario-y-almacén/recepción-de-mercancía",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00060",
+  "context_type": "SPA Route",
+  "context_key": "/crm/garantias",
+  "wiki_route": "manual/punto-de-venta/devoluciones-y-cancelaciones",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00061",
+  "context_type": "SPA Route",
+  "context_key": "/crm/contactos",
+  "wiki_route": "manual/clientes-cobranza-y-crédito/registrar-un-cliente",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00062",
+  "context_type": "SPA Route",
+  "context_key": "/crm/cuenta",
+  "wiki_route": "manual/administración-y-configuración/datos-del-negocio-y-la-tienda",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00063",
+  "context_type": "SPA Route",
+  "context_key": "/crm/efectivo",
+  "wiki_route": "manual/punto-de-venta/control-de-efectivo-caja-fuerte-bolsas-y-banco",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00064",
+  "context_type": "SPA Route",
+  "context_key": "/crm/inventario",
+  "wiki_route": "manual/conteo-cíclico/conteo-de-inventario-y-ajustes",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00065",
+  "context_type": "SPA Route",
+  "context_key": "/posapp",
+  "wiki_route": "manual/punto-de-venta/cobrar-una-venta",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00066",
+  "context_type": "SPA Route",
+  "context_key": "/posapp/closing",
+  "wiki_route": "manual/punto-de-venta/cierre-de-turno",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00067",
+  "context_type": "SPA Route",
+  "context_key": "/posapp/cash-movement",
+  "wiki_route": "manual/punto-de-venta/movimientos-de-efectivo-gastos-y-depósitos-de-caja",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00068",
+  "context_type": "SPA Route",
+  "context_key": "/posapp/cash-custody",
+  "wiki_route": "manual/punto-de-venta/control-de-efectivo-caja-fuerte-bolsas-y-banco",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00069",
+  "context_type": "SPA Route",
+  "context_key": "/posapp/payments",
+  "wiki_route": "manual/clientes-cobranza-y-crédito/pagos-pendientes-cobranza",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00070",
+  "context_type": "SPA Route",
+  "context_key": "/posapp/pos/returns",
+  "wiki_route": "manual/punto-de-venta/devoluciones-y-cancelaciones",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00071",
+  "context_type": "SPA Route",
+  "context_key": "/posapp/pos/quotations",
+  "wiki_route": "manual/clientes-cobranza-y-crédito/cotizaciones",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00072",
+  "context_type": "SPA Route",
+  "context_key": "/taller",
+  "wiki_route": "manual/reparaciones-en-mostrador/recibir-un-equipo-a-reparación",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00073",
+  "context_type": "SPA Route",
+  "context_key": "/taller/orders",
+  "wiki_route": "manual/reparaciones-en-mostrador/entregar-y-cobrar",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00074",
+  "context_type": "SPA Route",
+  "context_key": "/scan",
+  "wiki_route": "manual/conteo-cíclico/conteo-de-inventario-y-ajustes",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00075",
+  "context_type": "SPA Route",
+  "context_key": "/scan/inbound",
+  "wiki_route": "manual/inventario-y-almacén/recepción-de-mercancía",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00076",
+  "context_type": "SPA Route",
+  "context_key": "/mercado",
+  "wiki_route": "manual/catálogo-precios-y-existencias/buscar-precio-y-existencias",
+  "enabled": 1
  }
 ]

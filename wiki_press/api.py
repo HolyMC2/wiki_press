@@ -3,9 +3,14 @@
 from uuid import uuid4
 
 import frappe
+from frappe.rate_limiter import rate_limit
 from wiki.permissions import can_read_space, can_write_space
 
+from wiki_press import help_paths, help_routes
 from wiki_press.builder import build, enqueue_build
+
+# every site of a server asks from one address, and each keeps its answers for an hour
+HELP_ROUTE_LIMIT = 300
 
 
 def _assert_can_build(doc):
@@ -34,19 +39,19 @@ def build_book_now(book: str) -> dict:
 @frappe.whitelist()
 def get_help_url(context_type: str, context_key: str) -> str | None:
 	"""Resolve a manual URL for an ERP context."""
-
-	def lookup(key):
-		return frappe.db.get_value(
-			"Wiki Help Mapping",
-			{"context_type": context_type, "context_key": key, "enabled": 1},
-			"wiki_route",
-		)
-
-	route = lookup(context_key) or lookup("*")
+	route = help_routes.route(context_type, context_key)
 	base = (frappe.conf.get("wiki_help_base_url") or "").rstrip("/")
 	if route:
 		return f"{base}/{route}" if base else f"/{route}"
 	return base or None
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])
+@rate_limit(limit=lambda: HELP_ROUTE_LIMIT, seconds=60)
+def help_route(context_type: str = "", context_key: str = "") -> dict:
+	"""A site with no manual of its own asks which page a screen opens: {"route": …}, or {} when no row fits."""
+	route = help_routes.route(str(context_type or "")[:40], str(context_key or "")[: help_paths.MAX_LENGTH])
+	return {"route": route} if route else {}
 
 
 @frappe.whitelist(allow_guest=True)

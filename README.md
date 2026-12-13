@@ -68,10 +68,17 @@ overview, four lessons and the practical exam's checklist.
 | `wiki_help_base_url` | sites without a local manual | absolute base for contextual-help links |
 
 **Contextual help** — *Wiki Help Mapping* rows map a context (`DocType` /
-`Desk Page` / `POS Screen` / `Storefront Page` + key, `*` = fallback per type)
-to a manual route. `wiki_press.api.get_help_url(context_type, context_key)`
-resolves; the bundled Desk script adds a «Manual» Help-menu entry. Default
-es-MX mappings ship as fixtures.
+`Desk Page` / `POS Screen` / `Storefront Page` / `SPA Route` + key, `*` =
+fallback per type) to a manual route. An `SPA Route` key is the start of a
+screen's address (`/crm/equipo`): it answers every screen under it, whole
+segments only, and the longest matching row wins (`/crm/equipo/persona/x` opens
+the `/crm/equipo` row; `wiki_press/help_paths.py`, `help_routes.py`).
+`wiki_press.api.get_help_url(context_type, context_key)` resolves for a signed-in
+screen of this site; the bundled Desk script adds a «Manual» Help-menu entry.
+`wiki_press.api.help_route` answers the same question for a site that has no
+manual of its own and reads this one (`wiki_help_base_url`): a GET open to
+guests, limited per address, that returns `{"route": …}` or `{}` and nothing
+else. Default es-MX mappings ship as fixtures.
 
 ## Design rules
 

@@ -17,11 +17,11 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Context Type",
-   "options": "DocType\nDesk Page\nPOS Screen\nStorefront Page",
+   "options": "DocType\nDesk Page\nPOS Screen\nStorefront Page\nSPA Route",
    "reqd": 1
   },
   {
-   "description": "Exact name (e.g. Sales Invoice). Use * for every screen of that type.",
+   "description": "Exact name (e.g. Sales Invoice). For an SPA Route, the start of the address (e.g. /crm/equipo): it answers every screen under it, and the longest one wins. Use * for every screen of that type.",
    "fieldname": "context_key",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -48,7 +48,7 @@
   }
  ],
  "links": [],
- "modified": "2026-07-10 12:00:00.000000",
+ "modified": "2026-12-13 02:10:00.000000",
  "modified_by": "Administrator",
  "module": "Wiki Press",
  "name": "Wiki Help Mapping",

@@ -57,9 +57,8 @@ export function manifestEntry(guide, { images, video, poster, order = 0 }) {
   }
 }
 
-// Wiki Help Mapping context types the DocType accepts today. «SPA Route» rows
-// wait for WP-1 (lane ayuda-ruta-spa) and are written apart until it lands.
-export const HELP_TYPES = ['DocType', 'Desk Page', 'POS Screen', 'Storefront Page']
+// Wiki Help Mapping context types the DocType accepts; a row of another type is written apart.
+export const HELP_TYPES = ['DocType', 'Desk Page', 'POS Screen', 'Storefront Page', 'SPA Route']
 
 /**
  * Wiki Help Mapping rows in the fixture's shape (wiki_press/fixtures/
