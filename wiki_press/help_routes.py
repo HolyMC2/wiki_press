@@ -41,7 +41,9 @@ def _mapping_index() -> dict[str, dict[str, str]]:
 	index: dict[str, dict[str, str]] = {}
 	for row in rows or []:
 		if row.context_type and row.context_key and row.wiki_route:
-			index.setdefault(row.context_type, {})[row.context_key] = row.wiki_route
+			normalized = str(row.context_key).strip().lower()
+			if normalized:
+				index.setdefault(row.context_type, {})[normalized] = row.wiki_route
 	frappe.cache.set_value(CACHE_KEY, index, expires_in_sec=CACHE_TTL)
 	return index
 
@@ -66,4 +68,7 @@ def route(context_type: str, context_key: str) -> str | None:
 		return None
 	wanted = keys(context_type, context_key)
 	found = _mapping_index().get(context_type) or {}
-	return next((found[key] for key in [*wanted, ANY] if found.get(key)), None)
+	return next(
+		(found[norm] for key in [*wanted, ANY] if (norm := str(key).strip().lower()) and found.get(norm)),
+		None,
+	)

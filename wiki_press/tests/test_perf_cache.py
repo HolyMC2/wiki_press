@@ -87,6 +87,14 @@ class TestHelpRoutesCache(unittest.TestCase):
 		self.assertIsNone(self.hr.route("DocType", "Unknown"))
 		self.assertEqual(self.db_reads, 1)
 
+	def test_route_matches_keys_case_and_whitespace_insensitively(self):
+		self.rows = [
+			SimpleNamespace(context_type="DocType", context_key="Sales Invoice ", wiki_route="manual/facturas"),
+			SimpleNamespace(context_type="SPA Route", context_key="/CRM/Equipo", wiki_route="manual/equipo"),
+		]
+		self.assertEqual(self.hr.route("DocType", " sales invoice  "), "manual/facturas")
+		self.assertEqual(self.hr.route("SPA Route", "/crm/equipo/1"), "manual/equipo")
+
 	def test_clear_cache_invalidates_immediately_and_on_commit_or_rollback(self):
 		self.assertEqual(self.hr.route("SPA Route", "/crm/equipo"), "manual/equipo")
 		self.assertEqual(self.db_reads, 1)
