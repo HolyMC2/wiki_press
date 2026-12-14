@@ -267,12 +267,37 @@ def pull_now(source: str) -> dict:
 	return pull_source(source)
 
 
+PULL_EMPTY_CACHE_KEY = "wiki_press:pull_sources_empty"
+PULL_EMPTY_CACHE_TTL = 3600
+
+
+def _drop_pull_cache() -> None:
+	frappe.cache.delete_value(PULL_EMPTY_CACHE_KEY)
+
+
+def clear_pull_cache() -> None:
+	"""Invalidate the empty pull-source marker now and after the transaction settles."""
+	_drop_pull_cache()
+	after_commit = getattr(getattr(frappe.db, "after_commit", None), "add", None)
+	if callable(after_commit):
+		after_commit(_drop_pull_cache)
+	after_rollback = getattr(getattr(frappe.db, "after_rollback", None), "add", None)
+	if callable(after_rollback):
+		after_rollback(_drop_pull_cache)
+
+
 def pull_all_enabled() -> None:
 	"""Scheduler entry: pull every enabled source that is due, isolated per source."""
-	due_by = add_to_date(now_datetime(), minutes=SCHEDULE_SLACK_MINUTES)
-	for row in frappe.get_all(
+	if frappe.cache.get_value(PULL_EMPTY_CACHE_KEY):
+		return
+	rows = frappe.get_all(
 		"Wiki Pull Source", filters={"enabled": 1}, fields=["name", "next_attempt_after"]
-	):
+	)
+	if not rows:
+		frappe.cache.set_value(PULL_EMPTY_CACHE_KEY, 1, expires_in_sec=PULL_EMPTY_CACHE_TTL)
+		return
+	due_by = add_to_date(now_datetime(), minutes=SCHEDULE_SLACK_MINUTES)
+	for row in rows:
 		if row.next_attempt_after and get_datetime(row.next_attempt_after) > due_by:
 			continue
 		frappe.enqueue(

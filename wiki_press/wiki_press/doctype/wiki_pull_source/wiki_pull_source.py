@@ -20,3 +20,13 @@ class WikiPullSource(Document):
 		if not self.is_new() and any(self.has_value_changed(f) for f in _RETRY_FIELDS):
 			self.consecutive_failures = 0
 			self.next_attempt_after = None
+
+	def on_update(self):
+		from wiki_press import git_pull
+
+		git_pull.clear_pull_cache()
+
+	def on_trash(self):
+		from wiki_press import git_pull
+
+		git_pull.clear_pull_cache()

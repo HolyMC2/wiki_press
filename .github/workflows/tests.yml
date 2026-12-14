@@ -101,3 +101,7 @@ jobs:
       # The addresses a screen's help is looked up under: the path alone, whole segments, longest first.
       - name: Help paths
         run: python -m unittest wiki_press/tests/test_help_paths.py
+
+      # Redis cache and invalidation contracts for help routes and idle pull-source cron fast-exits.
+      - name: Perf caches
+        run: python -m unittest wiki_press/tests/test_perf_cache.py

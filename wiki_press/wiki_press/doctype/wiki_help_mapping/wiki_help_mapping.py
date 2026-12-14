@@ -42,3 +42,9 @@ class WikiHelpMapping(Document):
 			frappe.throw(
 				f"An enabled mapping for {self.context_type} / {self.context_key} already exists"
 			)
+
+	def on_update(self):
+		help_routes.clear_cache()
+
+	def on_trash(self):
+		help_routes.clear_cache()

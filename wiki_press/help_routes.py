@@ -9,6 +9,41 @@ MAPPING = "Wiki Help Mapping"
 PREFIX_TYPES = ("SPA Route",)
 ANY = "*"
 MAX_KEY = 140
+CACHE_KEY = "wiki_press:help_routes"
+CACHE_TTL = 3600
+
+
+def _drop_cache() -> None:
+	frappe.cache.delete_value(CACHE_KEY)
+
+
+def clear_cache() -> None:
+	"""Invalidate the cached help mapping map now and after the transaction settles."""
+	_drop_cache()
+	after_commit = getattr(getattr(frappe.db, "after_commit", None), "add", None)
+	if callable(after_commit):
+		after_commit(_drop_cache)
+	after_rollback = getattr(getattr(frappe.db, "after_rollback", None), "add", None)
+	if callable(after_rollback):
+		after_rollback(_drop_cache)
+
+
+def _mapping_index() -> dict[str, dict[str, str]]:
+	cached = frappe.cache.get_value(CACHE_KEY)
+	if isinstance(cached, dict):
+		return cached
+	rows = frappe.get_all(
+		MAPPING,
+		filters={"enabled": 1},
+		fields=["context_type", "context_key", "wiki_route"],
+		limit_page_length=0,
+	)
+	index: dict[str, dict[str, str]] = {}
+	for row in rows or []:
+		if row.context_type and row.context_key and row.wiki_route:
+			index.setdefault(row.context_type, {})[row.context_key] = row.wiki_route
+	frappe.cache.set_value(CACHE_KEY, index, expires_in_sec=CACHE_TTL)
+	return index
 
 
 def types() -> list[str]:
@@ -30,11 +65,5 @@ def route(context_type: str, context_key: str) -> str | None:
 	if context_type not in types():
 		return None
 	wanted = keys(context_type, context_key)
-	rows = frappe.get_all(
-		MAPPING,
-		filters={"context_type": context_type, "context_key": ["in", [*wanted, ANY]], "enabled": 1},
-		fields=["context_key", "wiki_route"],
-		limit_page_length=len(wanted) + 1,
-	)
-	found = {row.context_key: row.wiki_route for row in rows}
+	found = _mapping_index().get(context_type) or {}
 	return next((found[key] for key in [*wanted, ANY] if found.get(key)), None)

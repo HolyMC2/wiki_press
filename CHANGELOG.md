@@ -2,6 +2,15 @@
 
 Newest entry first. An entry says what changed and why, the lane, and any migration or rollback step.
 
+## 2026-12-13 — Redis cache for help routes and idle pull-source cron fast-exit (lane `perf-connectors-crons-and-boot`)
+
+- **Why:** `help_routes.route()` queried unindexed `tabWiki Help Mapping` on every `get_help_url` and fleet-wide guest `help_route` call (up to 300/min); `git_pull.pull_all_enabled()` queried `tabWiki Pull Source` every 30 minutes even on sites with zero enabled pull sources (including the master docs host).
+- **Change:**
+  - `wiki_press/help_routes.py`: caches the enabled `Wiki Help Mapping` index in Redis (`wiki_press:help_routes`, 1 h TTL) and provides `clear_cache()` (clears immediately and on `after_commit`/`after_rollback`), wired into `WikiHelpMapping.on_update` and `on_trash`.
+  - `wiki_press/git_pull.py`: caches an empty-sources marker (`wiki_press:pull_sources_empty`, 1 h TTL) in `pull_all_enabled()` when no enabled `Wiki Pull Source` exists, invalidated via `clear_pull_cache()` in `WikiPullSource.on_update` and `on_trash`.
+- **Tests:** Added `wiki_press/tests/test_perf_cache.py` (3 bench-free unittest cases, wired into `.github/workflows/tests.yml`).
+- **Migration and rollback:** None; revert the commit.
+
 ## 2026-12-13 — A screen of an app opens the manual page of its section (lane ayuda-ruta-spa, with doco; not deployed)
 
 - **Why:** help rows named a Desk form, a Desk page, a register screen or a storefront page by its exact name. The screens people work on (`/crm/equipo/persona/x`, `/posapp/pos/returns`, `/taller/orders/RO-1`) have an address, not a name, and one row per address is not possible. The guide tool already wrote «SPA Route» rows and had to set them apart because the DocType refused the type.
