@@ -603,8 +603,24 @@
   "doctype": "Wiki Help Mapping",
   "name": "WHM-00076",
   "context_type": "SPA Route",
-  "context_key": "/mercado",
+  "context_key": "/crm/productos/precios",
   "wiki_route": "manual/catálogo-precios-y-existencias/buscar-precio-y-existencias",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00077",
+  "context_type": "SPA Route",
+  "context_key": "/crm/resultados",
+  "wiki_route": "manual/reportes-y-tableros/tablero-del-día-y-ventas-en-vivo",
+  "enabled": 1
+ },
+ {
+  "doctype": "Wiki Help Mapping",
+  "name": "WHM-00078",
+  "context_type": "SPA Route",
+  "context_key": "/crm/tiendas",
+  "wiki_route": "manual/administración-y-configuración/alta-de-sucursal-y-equipo",
   "enabled": 1
  }
 ]

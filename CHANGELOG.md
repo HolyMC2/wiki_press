@@ -2,6 +2,14 @@
 
 Newest entry first. An entry says what changed and why, the lane, and any migration or rollback step.
 
+## 2026-12-25 — Replace `/mercado` SPA help mapping with `/crm` homes (lane `retiro-mercado-enlaces-apps`, with `crm` and `taller`; not deployed)
+
+- **Why:** Mercado's worker screens moved into `/crm`, so the `/mercado` SPA Route help mapping pointed at a retired SPA while `/crm/productos/precios`, `/crm/resultados`, and `/crm/tiendas` had no dedicated help mapping rows.
+- **Change:**
+  - `wiki_press/fixtures/wiki_help_mapping.json`: replaced `WHM-00076` (`/mercado`) with `/crm/productos/precios` (`manual/catálogo-precios-y-existencias/buscar-precio-y-existencias`) and added `WHM-00077` (`/crm/resultados` → `manual/reportes-y-tableros/tablero-del-día-y-ventas-en-vivo`) and `WHM-00078` (`/crm/tiendas` → `manual/administración-y-configuración/alta-de-sucursal-y-equipo`), leaving live Desk DocType mappings and `tools/guia/` untouched for Phase B.
+  - `wiki_press/tests/test_help_paths.py`: added fixture check verifying unique names/keys, absence of `/mercado` SPA routes, and presence of `/crm/productos`, `/crm/productos/precios`, `/crm/resultados`, and `/crm/tiendas`.
+- **Tests:** `wiki_press/tests/test_help_paths.py`, `wiki_press/tests/test_perf_cache.py`, `wiki_press/tests/test_course_pages.py`, `node --test tools/guia/test/*.test.mjs`. **Migration and rollback:** `bench migrate` syncs fixture rows; revert to roll back.
+
 ## 2026-12-13 — Redis cache for help routes and idle pull-source cron fast-exit (lane `perf-connectors-crons-and-boot`)
 
 - **Why:** `help_routes.route()` queried unindexed `tabWiki Help Mapping` on every `get_help_url` and fleet-wide guest `help_route` call (up to 300/min); `git_pull.pull_all_enabled()` queried `tabWiki Pull Source` every 30 minutes even on sites with zero enabled pull sources (including the master docs host).
