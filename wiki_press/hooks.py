@@ -17,6 +17,10 @@ fixtures = [
     {"dt": "Custom Field", "filters": [["name", "in", ["Wiki Document-wiki_tags"]]]},
 ]
 
+# Saving one of these again with the same values does nothing, so a migrate leaves out the rows the
+# site already holds (muelle's scripts/lib/known_fixtures.py).
+fixtures_compare_first = ["Wiki Help Mapping"]
+
 doc_events = {
     # On CR merge: rebuild watching books + publish to configured git repos.
     # Both enqueues are deduplicated by job_id, so a burst of merges costs

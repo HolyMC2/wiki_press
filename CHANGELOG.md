@@ -2,6 +2,10 @@
 
 Newest entry first. An entry says what changed and why, the lane, and any migration or rollback step.
 
+## 2026-12-27 — A migrate leaves out the help mappings the site already holds (lane `fixtures-comparados`, with `erpnext_mexico_compliance`)
+
+- `fixtures_compare_first` names «Wiki Help Mapping»: its 78 rows were deleted and inserted at every migrate, 0.5 s a site. A row that differs from its file is still imported. Rollback: revert.
+
 ## 2026-12-25 — Replace `/mercado` SPA help mapping with `/crm` homes (lane `retiro-mercado-enlaces-apps`, with `crm` and `taller`; not deployed)
 
 - **Why:** Mercado's worker screens moved into `/crm`, so the `/mercado` SPA Route help mapping pointed at a retired SPA while `/crm/productos/precios`, `/crm/resultados`, and `/crm/tiendas` had no dedicated help mapping rows.
