@@ -32,4 +32,8 @@ class WikiDocumentCanonical(WikiDocument):
 			context["rendered_content"] = render_tag_chips(tags) + (
 				context.get("rendered_content") or ""
 			)
+
+		from wiki_press import edge_cache
+
+		edge_cache.note_rendered(self)
 		return context

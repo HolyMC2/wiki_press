@@ -105,3 +105,7 @@ jobs:
       # Redis cache and invalidation contracts for help routes and idle pull-source cron fast-exits.
       - name: Perf caches
         run: python -m unittest wiki_press/tests/test_perf_cache.py
+
+      # Which answers of the manual a shared cache may keep, and each case in which it may not.
+      - name: Edge policy
+        run: python -m unittest wiki_press/tests/test_edge_policy.py

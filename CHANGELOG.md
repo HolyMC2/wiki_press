@@ -2,6 +2,16 @@
 
 Newest entry first. An entry says what changed and why, the lane, and any migration or rollback step.
 
+## 2026-12-26 — A guest's public manual page may be kept by a shared cache (lane `manual-al-borde`, with `muelle-storefront`; not deployed)
+
+- **Why:** every answer of the manual left with `no-store` and five cookies, so the CDN in front of it kept nothing and each reader had the page built for them (measured 2026-12-26: 768 requests in 17.5 h, 612 ms on average).
+- **Change:**
+  - `wiki_press/edge_policy.py` (no site needed): `refusal()` decides from the request and the page, never from a list of addresses. Kept: a guest's GET with no query and no credentials, answered 200 as HTML with the published leaf page of that address, in a published space that names the Guest role, written in the language the browser asks for first, with no posting form and no token left once the layout's own token slot is emptied. Everything else is left exactly as it was.
+  - `wiki_press/edge_cache.py`: an `after_request` hook. `WikiDocumentCanonical.get_web_context` notes the page after its own access checks passed; the hook reads the page again as the site holds it, and for a kept answer sets `Cache-Control: public, max-age=60, s-maxage=600, stale-while-revalidate=1200`, `Vary: Cookie, Accept, Accept-Language`, `Content-Language`, empties the token and drops the request's cookies. A guest's token guards nothing (a guest's POST carries none today and is accepted).
+  - No purge: this app has no channel to the CDN and may not import the one doco has. An edited or unpublished page can stay visible for up to 31 minutes (60 s in a browser, 10 min fresh and 20 min stale in the shared cache).
+- **Tests:** `wiki_press/tests/test_edge_policy.py` (5, no site, 26 refused cases; a new «Edge policy» step in `tests.yml`). Each of the 16 guards was taken out in turn and the module failed every time. `wiki_press/tests/test_edge_cache.py` (17, needs a `wiki` lease; not run in this lane).
+- **Migration and rollback:** none; a restart loads the hook. The CDN rule is a separate step for the owner. Revert the commit to roll back; shared copies end within 30 minutes.
+
 ## 2026-12-25 — Replace `/mercado` SPA help mapping with `/crm` homes (lane `retiro-mercado-enlaces-apps`, with `crm` and `taller`; not deployed)
 
 - **Why:** Mercado's worker screens moved into `/crm`, so the `/mercado` SPA Route help mapping pointed at a retired SPA while `/crm/productos/precios`, `/crm/resultados`, and `/crm/tiendas` had no dedicated help mapping rows.

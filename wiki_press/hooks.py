@@ -46,6 +46,9 @@ scheduler_events = {
     },
 }
 
+# A guest's public manual page may be kept by a shared cache (wiki_press/edge_policy.py).
+after_request = ["wiki_press.edge_cache.after_request"]
+
 # Rewrites canonical_url on wiki pages when site_config wiki_canonical_base
 # is set (tenant sites only — the master leaves it unset). Doctype-class
 # override because WikiDocumentRenderer bypasses the website context
