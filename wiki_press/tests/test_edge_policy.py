@@ -89,14 +89,20 @@ class TestEdgePolicy(unittest.TestCase):
 		self.assertIn(WIDGET, kept)
 		self.assertEqual(edge_policy.without_token(GUEST.body, ""), GUEST.body)
 
-	def test_the_lives_are_short_and_public(self):
-		lives = dict(part.split("=") for part in edge_policy.PUBLIC.replace(" ", "").split(",") if "=" in part)
-		self.assertTrue(edge_policy.PUBLIC.startswith("public"))
-		self.assertNotIn("private", edge_policy.PUBLIC)
-		self.assertLessEqual(int(lives["max-age"]), 60)
-		oldest = int(lives["max-age"]) + int(lives["s-maxage"]) + int(lives["stale-while-revalidate"])
-		self.assertLessEqual(oldest, 31 * 60)
+	def test_the_lives(self):
+		self.assertEqual(edge_policy.PUBLIC, "public, max-age=60")
+		self.assertEqual(edge_policy.EDGE_HEADER, "CDN-Cache-Control")
+		lives = dict(part.split("=") for part in edge_policy.EDGE.replace(" ", "").split(",") if "=" in part)
+		self.assertTrue(edge_policy.EDGE.startswith("public"))
+		self.assertLessEqual(int(lives["max-age"]), 600)
+		self.assertEqual(int(lives["stale-while-revalidate"]), 24 * 60 * 60)
 		self.assertEqual(set(edge_policy.VARY), {"Cookie", "Accept", "Accept-Language"})
+
+	def test_nothing_in_the_lives_forbids_a_stale_copy(self):
+		for header in (edge_policy.PUBLIC, edge_policy.EDGE):
+			for directive in ("s-maxage", "must-revalidate", "proxy-revalidate", "no-cache", "no-store", "private"):
+				with self.subTest(header=header, directive=directive):
+					self.assertNotIn(directive, header)
 
 	def test_primary_language(self):
 		for given, wanted in (("es-MX,es;q=0.9", "es"), ("es_MX", "es"), (" EN ;q=1", "en"), ("", ""), (None, "")):

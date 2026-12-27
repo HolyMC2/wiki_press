@@ -1,5 +1,8 @@
 """What leaves the site for a manual page: a guest's public page may be kept by a shared cache, nothing else."""
 
+import tempfile
+from unittest.mock import patch
+
 import frappe
 from frappe.auth import CookieManager
 from frappe.tests import IntegrationTestCase
@@ -68,8 +71,26 @@ class EdgeCase(IntegrationTestCase):
 			edge_cache.note_rendered(doc)
 		return self.leave(Response(body, status=status, mimetype=mimetype))
 
+	def written_out(self, doc):
+		"""The answer the wiki's own renderer gives for `doc`'s address."""
+		from wiki.frappe_wiki.doctype.wiki_document.wiki_document import WikiDocumentRenderer
+
+		# The layout hashes the wiki's built stylesheet, which a site without built assets lacks.
+		css = tempfile.NamedTemporaryFile(suffix=".css")
+		self.addCleanup(css.close)
+		real = frappe.get_app_path
+
+		def path(app, *parts):
+			return css.name if (app, *parts) == ("wiki", "public/css/tailwind.css") else real(app, *parts)
+
+		renderer = WikiDocumentRenderer(path=doc.route)
+		self.assertTrue(renderer.can_render())
+		with patch.object(frappe, "get_app_path", side_effect=path):
+			return self.leave(renderer.render())
+
 	def assertKept(self, response):
 		self.assertEqual(response.headers.get("Cache-Control"), edge_policy.PUBLIC)
+		self.assertEqual(response.headers.get(edge_policy.EDGE_HEADER), edge_policy.EDGE)
 		self.assertEqual(response.headers.getlist("Set-Cookie"), [])
 		self.assertNotIn(TOKEN, response.get_data(as_text=True))
 		self.assertIn("window.CSRF_TOKEN = ''", response.get_data(as_text=True))
@@ -79,6 +100,7 @@ class EdgeCase(IntegrationTestCase):
 
 	def assertUntouched(self, response, body=HTML):
 		self.assertNotIn("Cache-Control", response.headers)
+		self.assertNotIn(edge_policy.EDGE_HEADER, response.headers)
 		self.assertNotIn("Content-Language", response.headers)
 		self.assertEqual(len(response.headers.getlist("Set-Cookie")), 2)
 		self.assertEqual(response.get_data(as_text=True), body)
@@ -91,23 +113,18 @@ class TestGuestPublicPage(EdgeCase):
 
 	def test_the_page_the_wiki_writes_out_is_kept(self):
 		"""The wiki's own layout: its token slot is the one this app empties."""
-		from wiki.frappe_wiki.doctype.wiki_document.wiki_document import WikiDocumentRenderer
-
 		_space, doc = self.space("real")
 		self.arrive("/" + doc.route)
-		renderer = WikiDocumentRenderer(path=doc.route)
-		self.assertTrue(renderer.can_render())
-		response = self.leave(renderer.render())
+		response = self.written_out(doc)
 		self.assertKept(response)
 		self.assertIn("Cobrar", response.get_data(as_text=True))
 
 	def test_the_same_page_for_a_signed_in_reader_is_not(self):
-		from wiki.frappe_wiki.doctype.wiki_document.wiki_document import WikiDocumentRenderer
-
 		_space, doc = self.space("real-in")
 		self.arrive("/" + doc.route, user=_reader())
-		response = self.leave(WikiDocumentRenderer(path=doc.route).render())
+		response = self.written_out(doc)
 		self.assertNotIn("Cache-Control", response.headers)
+		self.assertNotIn(edge_policy.EDGE_HEADER, response.headers)
 		self.assertEqual(len(response.headers.getlist("Set-Cookie")), 2)
 		self.assertIn(TOKEN, response.get_data(as_text=True))
 

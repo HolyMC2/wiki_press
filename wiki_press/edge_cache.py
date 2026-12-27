@@ -55,6 +55,7 @@ def after_request(response=None, request=None) -> None:
 		return
 	response.set_data(edge_policy.without_token(answer.body, token))
 	response.headers["Cache-Control"] = edge_policy.PUBLIC
+	response.headers[edge_policy.EDGE_HEADER] = edge_policy.EDGE
 	response.headers["Content-Language"] = answer.language
 	response.vary.update(edge_policy.VARY)
 	# A shared cache refuses, or worse repeats, an answer that sets cookies.

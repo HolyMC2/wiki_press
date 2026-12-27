@@ -57,12 +57,13 @@ refused. `certificacion-partners` is the partner certification course: an
 overview, four lessons and the practical exam's checklist.
 
 **Shared cache** — a guest's GET of a published page of a published space that names the
-Guest role leaves with `Cache-Control: public, max-age=60, s-maxage=600,
-stale-while-revalidate=1200`, no `Set-Cookie` and an empty request token, so a CDN in front of
+Guest role leaves with `Cache-Control: public, max-age=60`, `CDN-Cache-Control: public,
+max-age=600, stale-while-revalidate=86400`, no `Set-Cookie` and an empty request token, so a CDN in front of
 the site may keep it (`wiki_press/edge_policy.py` lists every case that is refused: a signed-in
 reader, credentials, a query, any other method or status, a page with a posting form or a token,
 a page not written in the language the browser asks for first). Nothing purges a saved page:
-an edit or an unpublish can stay visible for up to 31 minutes. The CDN needs its own rule to
+for a day after an edit or an unpublish, the first reader at each of the CDN's locations may get
+the old page once; purge its address at the CDN to take a page down at once. The CDN needs its own rule to
 keep HTML, and that rule must pass requests with a session cookie to the site.
 
 **Credentials** — never in doctypes. https remotes read

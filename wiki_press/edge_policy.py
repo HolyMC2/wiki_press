@@ -3,10 +3,16 @@
 import re
 from dataclasses import dataclass
 
-# A browser keeps the page one minute and a shared cache ten; for twenty minutes more the shared
-# cache may hand out its copy while it fetches a new one. No purge follows a save, so these three
-# add up to the oldest a reader can see an edited or unpublished page: 31 minutes.
-PUBLIC = "public, max-age=60, s-maxage=600, stale-while-revalidate=1200"
+# A browser keeps the page one minute.
+PUBLIC = "public, max-age=60"
+
+# A CDN keeps it ten minutes, and for a day more hands out its copy at once while it fetches a
+# new one behind the reader. No purge follows a save: after an edit the first reader at each of
+# the CDN's locations may get the old page once. The CDN's life has its own header because
+# `s-maxage` forbids a shared cache to serve stale, and so do `must-revalidate`,
+# `proxy-revalidate` and `no-cache`.
+EDGE_HEADER = "CDN-Cache-Control"
+EDGE = "public, max-age=600, stale-while-revalidate=86400"
 
 # What the page depends on besides its address. A cache that keys on none of them must be told
 # to pass such requests through; the answer names them so that one that does can.
