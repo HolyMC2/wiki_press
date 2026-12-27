@@ -39,6 +39,7 @@ def after_request(response=None, request=None) -> None:
 	answer = edge_policy.Answer(
 		method=request.method,
 		path=request.path,
+		target=request.environ.get("RAW_URI") or "",
 		query=bool(request.query_string),
 		credentials=bool(request.headers.get("Authorization"))
 		or request.cookies.get("sid") not in (None, "", "Guest"),

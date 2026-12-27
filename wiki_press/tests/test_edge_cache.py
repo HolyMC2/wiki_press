@@ -193,6 +193,8 @@ class TestNotKept(EdgeCase):
 			"POST": {"method": "POST"},
 			"HEAD": {"method": "HEAD"},
 			"another address": {"path": "/" + doc.route + "/otra"},
+			"the address with a letter sent encoded": {"path": "/" + doc.route[:-1] + f"%{ord(doc.route[-1]):02x}"},
+			"the address with a space after it": {"path": "/" + doc.route + "%20"},
 			"another language": {"headers": {"Accept-Language": "en-US,en;q=0.9"}},
 		}.items():
 			with self.subTest(case):

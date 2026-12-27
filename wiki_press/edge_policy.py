@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass
+from urllib.parse import quote
 
 # A browser keeps the page one minute.
 PUBLIC = "public, max-age=60"
@@ -38,6 +39,7 @@ class Page:
 class Answer:
 	method: str
 	path: str
+	target: str  # the address as it was sent, before any decoding; «» when the server does not say
 	query: bool
 	credentials: bool  # an Authorization header, or a session cookie that is not the guest's
 	accept_language: str
@@ -64,6 +66,13 @@ def without_token(body: bytes, token: str) -> bytes:
 	return body.replace(_TOKEN_SLOT % token, _TOKEN_SLOT % b"")
 
 
+def own_address(page: Page, answer: Answer) -> bool:
+	"""Whether the page was asked for by its address, spelled the one way that is kept."""
+	# A cache keeps a copy per spelling (`/page%20`, `/pag%65`), and taking a page down purges one.
+	address = "/" + page.route
+	return bool(page.route) and answer.path == address and answer.target in ("", quote(address))
+
+
 def refusal(answer: Answer) -> str:
 	"""Why this answer stays as it is; «» when a shared cache may keep `without_token(body)`."""
 	# Every doubt is a refusal: what a shared cache keeps, it shows to strangers.
@@ -78,7 +87,7 @@ def refusal(answer: Answer) -> str:
 		(answer.user != "Guest", "signed in"),
 		(answer.status != 200, "status"),
 		(not answer.html, "not a page"),
-		(page.route.strip("/") != answer.path.strip("/ ") or not page.route, "another address"),
+		(not own_address(page, answer), "another address"),
 		(not page.published, "unpublished"),
 		(not page.leaf, "not a leaf"),
 		(not page.space_published, "space unpublished"),

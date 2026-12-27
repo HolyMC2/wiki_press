@@ -20,6 +20,7 @@ PAGE = edge_policy.Page(
 GUEST = edge_policy.Answer(
 	method="GET",
 	path="/manual/caja/cobrar",
+	target="/manual/caja/cobrar",
 	query=False,
 	credentials=False,
 	accept_language="es-MX,es;q=0.9,en;q=0.8",
@@ -52,6 +53,13 @@ NOT_KEPT = {
 	"no wiki page was written out": replace(GUEST, page=None),
 	"the page of another address": replace(GUEST, path="/manual/caja/otra"),
 	"a page with no route": replace(GUEST, path="/", page=replace(PAGE, route="")),
+	# One address, one kept copy: a purge of the page's address must leave no other copy behind.
+	"the page under its address plus a space": replace(GUEST, path="/manual/caja/cobrar "),
+	"the page under its address plus a slash": replace(GUEST, path="/manual/caja/cobrar/"),
+	"the page under its address plus slashes and spaces": replace(GUEST, path="/manual/caja/cobrar/ / "),
+	"a letter of the address sent encoded": replace(GUEST, target="/manual/caja/cobr%61r"),
+	"a slash of the address sent encoded": replace(GUEST, target="/manual/caja%2Fcobrar"),
+	"the address with an empty query": replace(GUEST, target="/manual/caja/cobrar?"),
 	"an unpublished page": replace(GUEST, page=replace(PAGE, published=False)),
 	"a group or an outside link": replace(GUEST, page=replace(PAGE, leaf=False)),
 	"an unpublished space, or no space": replace(GUEST, page=replace(PAGE, space_published=False)),
